@@ -1,0 +1,17 @@
+{
+  "NVT_DUMP_FREQUENCY": 500,
+  "NVE_DUMP_FREQUENCY": 40,
+  "DT": 1,
+  "TIME_UNITS": "femotoseconds",
+  "TEMPERATURE": 298.15,
+  "TEMPERATURE_UNITS": "kelvin",
+  "PRESSURE": 1.0,
+  "PRESSURE_UNITS": "bar",
+  "NPT_STEPS": 25e6,
+  "NVT_STEPS": 5e6,
+  "NVE_STEPS": 40e3,
+  "NUMCHECKPOINTS": 1000,
+  "SEQUENCE": "SS",
+  "forcefields": ["charmm36.xml", "/home/i007s230/scratch/summer2024/openMM_testing/inputs/tip3pfb_from_pme.xml"],
+  "pdb_file_name": "system.pdb"
+}
