@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: fluctuation_theory_temperature_derivative
+Version: 0.1.0
+Requires-Dist: numpy>=1.21

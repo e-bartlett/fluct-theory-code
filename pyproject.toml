@@ -3,7 +3,7 @@ requires = ["setuptools>=42", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "example_package"
+name = "fluctuation_theory_temperature_derivative"
 version = "0.1.0"
 dependencies = [
     "numpy>=1.21",
