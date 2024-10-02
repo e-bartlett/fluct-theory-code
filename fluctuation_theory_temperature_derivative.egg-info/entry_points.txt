@@ -1,0 +1,2 @@
+[console_scripts]
+getCheckpoints = fluctuation_theory_temperature_derivative.generatre_checkpoints:main
