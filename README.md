@@ -14,9 +14,9 @@
    conda install .
    ```
 
-## Examples
+## Usage
 
-### Bulk Water Simulation (No Code)
+### (No Code)
 
 In the `/examples/bulk_water_no_code` directory, there is a `bulk_water.json` config file and a `water.pdb` input file. To run the "No Code" version of this package, you need a `.pdb` file and a `config.json` file for your system.
 
