@@ -51,3 +51,31 @@ getCheckpoints your_config_file.json
 ```
 
 This will generate the simulation checkpoints as specified in your configuration file.
+
+## Writing Custom Simulation Code
+
+If you want to implement custom simulation logic (e.g., using a different integrator or other modifications), follow these steps:
+
+1. **Create a Subclass**: Subclass the `NVTCheckpointGenerator` class.
+2. **Override `generate_simulation`**: Implement a `generate_simulation` method that returns an OpenMM simulation object.
+3. **Instantiate and Submit**: Create an instance of your subclass using `YourSubclass(config_file)` and submit the NVT simulation to the cluster by calling `yoursubclass.submit_job()`.
+
+### Configuration Requirements
+
+You will need a `config.json` file containing the following fields:
+
+| **Field**                | **Description**                                          |
+|--------------------------|----------------------------------------------------------|
+| `temperature`            | Simulation temperature in Kelvin.                        |
+| `total_simulation_steps` | Total number of simulation steps.                         |
+| `dt`                     | Time step in picoseconds.                                 |
+| `checkpoints_dir`        | Directory to save checkpoint files.                       |
+| `num_checkpoints`        | Number of checkpoints to save.                            |
+| `equilibration_steps`    | Number of equilibration steps before production run.      |
+| `job_name`               | Unique name for the job (no spaces or slashes).           |
+| `log_dir`                | Directory to save SLURM script logs.                      |
+
+### Example Usage
+
+For more information, see the [example script](examples/bulk_water/bulk_water.py).
+
