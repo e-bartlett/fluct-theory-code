@@ -1,0 +1,5 @@
+{
+  "num_restarts": 25,
+  "restarts_dir": "/home/i007s230/scratch/git_repos/fluct-theory-code/lammps/examples/bulk_water/checkpoints",
+  "num_steps": 5000
+}

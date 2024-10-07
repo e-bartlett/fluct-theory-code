@@ -1,3 +1,6 @@
-example_package/__pycache__
-example_package.egg-info/
-*checkpoint*
+**/__pycache__
+*.egg-info/
+**/checkpoint_*
+lammps/fluctuation_theory_lammps.egg-info/*
+lammps/examples/bulk_water/logs/
+lammps/examples/bulk_water/traj.xyz
