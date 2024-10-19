@@ -18,8 +18,12 @@
    conda create --name fluctuation_theory
    conda activate fluctuation_theory
    ```
+3. **Install OpenMM in the conda environment:**
+   ```bash
+   conda install -c conda-forge openmm
+   ```
 
-3. **Install Pip and then install the Package:**
+5. **Install Pip and then install the Package:**
 
    ```bash
    conda install pip
