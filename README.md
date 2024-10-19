@@ -2,11 +2,13 @@
 
 ## Installation Instructions 
 
-1. **Clone the Repository:**
+1. **Clone the Repository and move into it:**
 
    ```bash
    git clone https://github.com/e-bartlett/fluct-theory-code.git
+   cd fluct-theory-code
    ```
+   
 
 2. **Create and Activate a Conda Environment:**
 
