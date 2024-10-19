@@ -19,10 +19,11 @@
    conda activate fluctuation_theory
    ```
 
-3. **Install the Package:**
+3. **Install Pip and then install the Package:**
 
    ```bash
-   conda install .
+   conda install pip
+   pip install .
    ```
 
 ## Usage
