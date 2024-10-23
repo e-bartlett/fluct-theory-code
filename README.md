@@ -23,10 +23,9 @@
    conda install -c conda-forge openmm
    ```
 
-5. **Install Pip and then install the Package:**
+5. **Install the Package:**
 
    ```bash
-   conda install pip
    pip install .
    ```
 
