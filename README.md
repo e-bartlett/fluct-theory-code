@@ -2,11 +2,13 @@
 
 ## Installation Instructions 
 
-1. **Clone the Repository:**
+1. **Clone the Repository and move into it:**
 
    ```bash
    git clone https://github.com/e-bartlett/fluct-theory-code.git
+   cd fluct-theory-code
    ```
+   
 
 2. **Create and Activate a Conda Environment:**
 
@@ -16,11 +18,15 @@
    conda create --name fluctuation_theory
    conda activate fluctuation_theory
    ```
+3. **Install OpenMM in the conda environment:**
+   ```bash
+   conda install -c conda-forge openmm
+   ```
 
-3. **Install the Package:**
+5. **Install the Package:**
 
    ```bash
-   conda install .
+   pip install .
    ```
 
 ## Usage
