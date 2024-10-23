@@ -4,3 +4,4 @@
 lammps/fluctuation_theory_lammps.egg-info/*
 lammps/examples/bulk_water/logs/
 lammps/examples/bulk_water/traj.xyz
+todo.md

@@ -1,5 +1,8 @@
 {
   "num_restarts": 25,
   "restarts_dir": "/home/i007s230/scratch/git_repos/fluct-theory-code/lammps/examples/bulk_water/checkpoints",
-  "num_steps": 5000
+  "num_steps": 5000,
+  "num_nve_steps": 40,
+  "dump_frequency": 1,
+  "trajs_dir": "/home/i007s230/scratch/git_repos/fluct-theory-code/lammps/examples/bulk_water/trajs"
 }

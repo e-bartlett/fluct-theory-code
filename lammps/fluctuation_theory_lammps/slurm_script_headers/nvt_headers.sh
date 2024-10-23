@@ -1,0 +1,9 @@
+#SBATCH --job-name=nvt
+#SBATCH --partition=sixhour
+#SBATCH --output=logs/nvt_%A.out
+#SBATCH --nodes=1
+#SBATCH --array=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --gres=gpu          
+#SBATCH --constraint=double
+#SBATCH --time=6:00:00
