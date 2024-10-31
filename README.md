@@ -101,6 +101,7 @@ For a complete example, see the [example script](examples/bulk_water/bulk_water.
 # `fluct-theory-code` (LAMMPS)
 
 ## Installation Instructions
+Before staritng these instructiions make sure that Lammps is installed on your cluster
 
 1. **Clone the Repository:**
 
@@ -116,7 +117,7 @@ For a complete example, see the [example script](examples/bulk_water/bulk_water.
    cd lammps
    conda create --name fluc_theory_lammps
    conda activate fluc_theory_lammps
-   conda install .
+   pip install .
    ```
 
 ## Usage
@@ -130,13 +131,21 @@ In the `lammps/examples/bulk_water` directory, there is a `config.json` file and
 - **`num_steps`**: Total number of simulation steps.
 - **`dt`**: Time step in picoseconds.
 - **`restarts_dir`**: Absolute path to the directory to save checkpoint files.
+- ** `job_name`**:Unique name for the job (no spaces or slashes)
+- **`log_dir`**: Directory to save SLURM script logs.
 
 ### Running the Simulation
 
-To run the example simulation, copy the `lammps/fluctuation_theory_lammps/slurm_script_templates/run_nvt.sh` script into the `lammps/examples/bulk_water` directory. Replace the SLURM header lines in the script with your own cluster headers, and submit it using:
+Navigate to the `examples/bulk_water` directory and run:
 
 ```bash
-sbatch run_nvt.sh
+getLammpsrestarts in.nvt config.json
 ```
 
-This will generate the checkpoints in the directory specified by your config.json file.
+For your custom configuration, use:
+
+```bash
+getLammpsrestarts your_lammps_file your_config_file
+```
+
+This will generate simulation checkpoints as specified in your configuration file.
