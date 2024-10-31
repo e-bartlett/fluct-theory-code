@@ -17,9 +17,9 @@ echo Directory is `pwd`
 source activate base
 conda activate fluc_theory_lammps
 
-
-# replace with the paths to your input files
-getCheckpoints in.nvt config.json
-
+python -c '
+from fluctuation_theory_lammps.generate_checkpoints import RestartGenerator
+RestartGenerator("in.nvt", "config.json").generate()
+'
 echo Ending Time is `date`
 exit 0
