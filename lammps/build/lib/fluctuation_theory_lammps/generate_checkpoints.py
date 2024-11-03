@@ -4,7 +4,8 @@ import json
 import os
 from string import Template
 from pathlib import Path
-import importlib.resources as pkg_resources
+from importlib import resources as impresources
+from . import slurm_script_templates
 
 class RestartGenerator:
   def __init__(self, lammps_file, config_file):
@@ -42,11 +43,12 @@ class RestartGenerator:
       "lammps_file": self.lammps_file
     }
   def generate_slurm_script(self):
-    templates_dir = pkg_resources.files("fluctuation_theory_lammps.slurm_script_templates")
-    with open(templates_dir.joinpath(self.slurm_script_template), "r") as file:
-      template = Template(file.read())
+    inp_file = impresources.files(slurm_script_templates) / self.slurm_script_template
+    with inp_file.open("rt") as f:
+        template = f.read()
+    template = Template(template)
     slurm_script = template.substitute(self.substitutions)
-    self.slurm_file_name = pkg_resources.files("fluctuation_theory_lammps.generated_slurm_scripts").joinpath(f"{self.job_name}.sh")
+    self.slurm_file_name = f"{self.job_name}_nvt.sh"
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)
   def submit_job(self):
