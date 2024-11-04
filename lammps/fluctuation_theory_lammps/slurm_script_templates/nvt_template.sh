@@ -1,7 +1,7 @@
 #!/bin/bash
 # Replaces these headers with the proper configuration for your specific cluster
 
-#SBATCH --job-name=nvt
+#SBATCH --job-name=${job_name}
 #SBATCH --partition=sixhour
 #SBATCH --output=logs/nvt_%A.out
 #SBATCH --nodes=1

@@ -16,7 +16,6 @@ class RestartGenerator:
     self.restart_dir = self.config["restarts_dir"]
     self.num_steps = self.config["num_steps"]
     self.job_name = self.config["job_name"]
-    self.log_dir = self.config["log_dir"]
     self.slurm_script_template = "nvt_template.sh"
     self.interval = int(self.num_steps/self.num_restarts)
     os.makedirs(self.restart_dir, exist_ok=True)
@@ -38,7 +37,6 @@ class RestartGenerator:
   def prepare_substitutions(self):    
     self.substitutions = {
       "job_name": self.job_name,
-      "log_dir": self.log_dir,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file
     }

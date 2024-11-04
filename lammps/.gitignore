@@ -1,0 +1,8 @@
+build/
+examples/bulk_water/checkpoints/
+examples/bulk_water/logs/
+examples/bulk_water/log.lammps
+examples/bulk_water/trajs/
+examples/bulk_water/*.sh
+examples/bulk_water/log.lammps
+fluctuation_theory_lammps.egg-info/*
