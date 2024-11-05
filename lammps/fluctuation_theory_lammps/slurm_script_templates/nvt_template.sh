@@ -1,16 +1,4 @@
-#!/bin/bash
-# Replaces these headers with the proper configuration for your specific cluster
-
-#SBATCH --job-name=${job_name}
-#SBATCH --partition=sixhour
-#SBATCH --output=logs/nvt_%A.out
-#SBATCH --nodes=1
-#SBATCH --array=1
-#SBATCH --ntasks-per-node=1
-#SBATCH --gres=gpu          
-#SBATCH --constraint=double
-#SBATCH --time=6:00:00
-
+# headers in fluctuation_theory_lammps/slurm_script_headers/nvt_headers.sh
 echo Time is `date`
 echo Directory is `pwd`
 

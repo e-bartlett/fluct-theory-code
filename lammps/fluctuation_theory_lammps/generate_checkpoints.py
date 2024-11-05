@@ -6,6 +6,7 @@ from string import Template
 from pathlib import Path
 from importlib import resources as impresources
 from . import slurm_script_templates
+from . import slurm_script_headers
 
 class RestartGenerator:
   def __init__(self, lammps_file, config_file):
@@ -41,10 +42,13 @@ class RestartGenerator:
       "lammps_file": self.lammps_file
     }
   def generate_slurm_script(self):
-    inp_file = impresources.files(slurm_script_templates) / self.slurm_script_template
-    with inp_file.open("rt") as f:
+    headers = impresources.files(slurm_script_headers) / "nvt_headers.sh"
+    nvt_template = impresources.files(slurm_script_templates) / self.slurm_script_template
+    with headers.open("rt") as f:
+      header = f.read()
+    with nvt_template.open("rt") as f:
         template = f.read()
-    template = Template(template)
+    template = Template(header + "\n" + template)
     slurm_script = template.substitute(self.substitutions)
     self.slurm_file_name = f"{self.job_name}_nvt.sh"
     with open(self.slurm_file_name, "w") as file:
