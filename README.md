@@ -117,6 +117,7 @@ Before staritng these instructiions make sure that Lammps is installed on your c
    cd lammps
    conda create --name fluc_theory_lammps
    conda activate fluc_theory_lammps
+   conda install pip
    pip install .
    ```
 
