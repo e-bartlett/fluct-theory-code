@@ -5,7 +5,7 @@ import os
 from string import Template
 from pathlib import Path
 from importlib import resources as impresources
-from . import slurm_script_templates
+from fluctuation_theory_lammps import slurm_script_templates
 
 class RestartGenerator:
   def __init__(self, lammps_file, config_file):

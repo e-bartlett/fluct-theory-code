@@ -1,0 +1,2 @@
+recursive-include fluctuation_theory_lammps/slurm_script_headers *.sh *.py
+recursive-include fluctuation_theory_lammps/slurm_script_templates *.sh *.py
