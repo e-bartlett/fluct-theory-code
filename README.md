@@ -150,3 +150,11 @@ getLammpsrestarts your_lammps_file your_config_file
 ```
 
 This will generate simulation checkpoints as specified in your configuration file.
+
+
+### Running NVEs
+After your nvt simulation is done running and saving the restart files. You can run 
+```bash
+run_nve in.nvt config.json
+```
+to get the trajectories from each NVE.
