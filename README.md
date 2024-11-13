@@ -136,8 +136,13 @@ In the `lammps/examples/bulk_water` directory, there is a `config.json` file and
 - **`log_dir`**: Directory to save SLURM script logs.
 
 ### Running the Simulation
+First Activate the conda enviornment with 
 
-Navigate to the `examples/bulk_water` directory and run:
+```bash
+conda activate fluc_theory_lammps
+```
+
+Then Navigate to the `examples/bulk_water` directory and run:
 
 ```bash
 getLammpsrestarts in.nvt config.json
