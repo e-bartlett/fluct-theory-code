@@ -4,6 +4,7 @@
   "num_steps": 5000,
   "num_nve_steps": 40,
   "dump_frequency": 1,
-  "trajs_dir": "trajs",
-  "job_name": "Bulk_Water_Example"
+  "job_name": "Bulk_Water_Example",
+  "properties": ["msd"],
+  "compute_properties_commands": ["julia msd.jl"]
 }

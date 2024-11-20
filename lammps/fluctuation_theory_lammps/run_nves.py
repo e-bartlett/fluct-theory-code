@@ -1,5 +1,5 @@
 import argparse
-from lammps import PyLammps
+import lammps
 import json
 import os
 from string import Template
@@ -15,17 +15,25 @@ class NVERunner:
     self.restart_dir = self.config["restarts_dir"]
     self.num_nve_steps = self.config["num_nve_steps"]
     self.job_name = self.config["job_name"]
-    self.trajs_dir = self.config["trajs_dir"]
     self.restart_interval = self.config["num_steps"] // self.config["num_restarts"]
     self.dump_frequency = self.config["dump_frequency"]
     self.job_id = job_id
-    os.makedirs(self.trajs_dir, exist_ok=True)
+    self.properties = self.config["properties"]
+    self.compute_properties_commands = self.config["compute_properties_commands"]
+    os.makedirs("trajs", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
+    os.makedirs("energies", exist_ok=True)
+    for property in self.properties:
+      os.makedirs(os.path.join(property), exist_ok=True)
+    self.compute_property_lines = "\n".join(
+      [command + r" trajs/traj_${SLURM_ARRAY_TASK_ID}.xtc config.json " + property + r"/${SLURM_ARRAY_TASK_ID}.csv"  
+      for command in self.compute_properties_commands])
   def run_nve(self):
     with open(self.lammps_file, "r") as lammps_file:
-      L = PyLammps()
-      L.log(os.path.join("logs", f"lammps_log_{self.job_id}"))
-      L.read_restart(os.path.join(self.restart_dir, f"checkpoint_{self.job_id * self.restart_interval}"))
+      L = lammps.lammps()
+      L.command(f'log {os.path.join("logs", f"lammps_log_{self.job_id}")}')
+      restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.job_id * self.restart_interval}")
+      L.command(f'read_restart {restart_path}')
       lammps_lines = lammps_file.readlines()
       commands_to_skip = ["units", "atom_style", "boundary", "read_data", "velocity", "fix"]
       for line in lammps_lines:
@@ -35,18 +43,24 @@ class NVERunner:
           break
         L.command(line)
     # add nve modifications
-    L.fix(1, "all", "nve")
-    L.thermo_modify("lost", "warn")
-    L.dump("traj", "all", "xtc", self.dump_frequency, os.path.join(self.trajs_dir, f"traj_{self.job_id}.xtc"))
-    L.dump_modify("traj", "unwrap", "yes")
+    L.command("fix 1 all nve")
+    L.command("thermo_style custom step temp etotal pe ke")
+    L.command("thermo_modify lost warn")
+    L.command(f'dump traj all xtc {self.dump_frequency} {os.path.join("trajs", f"traj_{self.job_id}.xtc")}')
+    L.command("dump_modify traj unwrap yes")
+    L.command(f'run 1')
+    energy = L.get_thermo("pe") + L.get_thermo("ke")
+    with open(os.path.join("energies", f"energy_{self.job_id}.txt"), "w") as f:
+      f.write(str(energy))
     # L.dump_modify("traj", "element", *config["element_names"])
-    L.run(self.num_nve_steps)    
+    L.command(f'run {self.num_nve_steps - 1}')   
   def prepare_substitutions(self):    
     self.substitutions = {
       "job_name": self.job_name,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file,
-      "num_restarts": self.num_restarts
+      "num_restarts": self.num_restarts,
+      "compute_properties_commands": self.compute_property_lines
     }
   def generate_slurm_script(self):
     inp_file = impresources.files(slurm_script_templates) / "run_nve.sh"

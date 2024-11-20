@@ -23,6 +23,7 @@ class RestartGenerator:
   def generate(self):
     with open(self.lammps_file, "r") as lammps_file:
       L = PyLammps()
+      L.command('log_lammps_nvt')
       lammps_lines = lammps_file.readlines()
       equilibration_ran = False
       for line in lammps_lines:

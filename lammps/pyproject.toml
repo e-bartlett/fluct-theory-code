@@ -6,12 +6,14 @@ build-backend = "setuptools.build_meta"
 name = "fluctuation_theory_lammps"
 version = "0.1.0"
 dependencies = [
-    "lammps"
+    "lammps",
+    "numpy"
 ]
 
 [project.scripts]
 getLammpsrestarts = "fluctuation_theory_lammps.generate_checkpoints:main"
 run_nve = "fluctuation_theory_lammps.run_nves:main"
+average = "fluctuation_theory_lammps.averaging:main"
 
 [options]
 include_package_data = true
