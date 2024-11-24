@@ -101,7 +101,8 @@ For a complete example, see the [example script](examples/bulk_water/bulk_water.
 # `fluct-theory-code` (LAMMPS)
 
 ## Installation Instructions
-Before staritng these instructiions make sure that Lammps is installed on your cluster
+
+Before starting these instructions, ensure that **LAMMPS** is installed on your cluster.
 
 1. **Clone the Repository:**
 
@@ -111,7 +112,7 @@ Before staritng these instructiions make sure that Lammps is installed on your c
 
 2. **Install the LAMMPS Package:**
 
-   Move to the `lammps` directory and install the package in a dedicated Conda environment named `fluc_theory_lammps`:
+   Navigate to the `lammps` directory and install the package in a dedicated Conda environment named `fluc_theory_lammps`:
 
    ```bash
    cd lammps
@@ -121,45 +122,94 @@ Before staritng these instructiions make sure that Lammps is installed on your c
    pip install .
    ```
 
+---
+
 ## Usage
 
-In the `lammps/examples/bulk_water` directory, there is a `config.json` file and the standard LAMMPS input files. To run the LAMMPS version of this package, you need:
+Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, you need:
 
-1. The standard LAMMPS input files (your lammps input file must be named in.nvt and **must include 2 run commands** 1 for equilibration and 1 for the actual nvt simulation).
-2. A `config.json` file with the following fields:
+1. **Standard LAMMPS Input Files**:  
+   Your LAMMPS input file must be named `in.nvt` and must include **two run commands**:
+   - One for equilibration.
+   - One for the actual NVT simulation.
 
-- **`num_restarts`**: Number of NVEs to run.
-- **`num_steps`**: Total number of simulation steps.
-- **`dt`**: Time step in picoseconds.
-- **`restarts_dir`**: Absolute path to the directory to save checkpoint files.
-- ** `job_name`**:Unique name for the job (no spaces or slashes)
-- **`log_dir`**: Directory to save SLURM script logs.
+2. **Analysis Codes**:  
+   Provide analysis scripts for each property you want to compute (see file specifications below).
 
-### Running the Simulation
-First Activate the conda enviornment with 
+3. **`config.json` File**:  
+   This configuration file must include the following fields:
+   - **`num_restarts`**: Number of NVEs to run.
+   - **`restarts_dir`**: Directory to save checkpoint files (relative or absolute).
+   - **`num_steps`**: Total number of simulation steps.
+   - **`job_name`**: Unique name for the job (no spaces or slashes).
+   - **`properties`**: List of property names to compute.
+   - **`compute_properties_commands`**: Analysis command list, e.g., `["python script1.py", "bash script2.sh"]`.
 
+---
+
+### Analysis Code Specification
+
+#### Input
+Your analysis code must be executable using the following command:
 ```bash
-conda activate fluc_theory_lammps
+command traj_j.xtc config.json property_name/output_file_j.csv
 ```
+Here:
+- `command`: Corresponds to an entry in `compute_properties_commands`.
+- `traj_j.xtc`: Input trajectory file.
+- `config.json`: Configuration file (2nd argument).
+- `property_name/output_file_j.csv`: Output file path (3rd argument).
 
-Then Navigate to the `examples/bulk_water` directory and run:
+Your script processes one trajectory file (`traj_j.xtc`) and outputs the computed property. The package handles parallelization, so you only need to focus on processing one trajectory at a time.
 
-```bash
-getLammpsrestarts in.nvt config.json
-```
+#### Output
+The analysis script must write results to a CSV file in the specified output path (`property_name/output_file.csv`) with the following format:
 
-For your custom configuration, use:
+| **Column**                | **Description**                                          |
+|---------------------------|----------------------------------------------------------|
+| `1`                       | Constant value (e.g., timestep or distance).             |
+| `2`                       | Property to take the temperature derivative of.          |
 
-```bash
-getLammpsrestarts your_lammps_file your_config_file
-```
+See the examples/bulk_water/msd.jl file for a julia example
 
-This will generate simulation checkpoints as specified in your configuration file.
+---
 
+### Running the NVT Simulation
+
+1. **Activate the Conda Environment**:
+   ```bash
+   conda activate fluc_theory_lammps
+   ```
+
+2. **Run the Simulation**:  
+   Navigate to the `examples/bulk_water` directory and run:
+   ```bash
+   getLammpsrestarts in.nvt config.json
+   ```
+   For custom configurations, create a directory with your configuration and input files, then run:
+   ```bash
+   getLammpsrestarts in.nvt your_config_file
+   ```
+   This will generate simulation checkpoints based on the specified configuration.
+
+---
 
 ### Running NVEs
-After your nvt simulation is done running and saving the restart files. You can run 
+
+Once the NVT simulation has completed and restart files have been saved, run:
 ```bash
 run_nve in.nvt config.json
 ```
-to get the trajectories from each NVE.
+This command will:
+1. Generate trajectories for each NVE.
+2. Run the analysis code on the trajectories.
+
+---
+
+### Computing Inverse Temperature Derivatives
+
+To compute inverse temperature derivatives for properties, run:
+```bash
+average config.json
+```
+This will create a directory named `property_derivatives`, containing a CSV file for each property with the computed inverse temperature derivatives.
