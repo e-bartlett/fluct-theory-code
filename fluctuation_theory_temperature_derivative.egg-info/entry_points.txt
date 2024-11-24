@@ -1,2 +1,0 @@
-[console_scripts]
-getOpenMMCheckpoints = fluctuation_theory_temperature_derivative.generatre_checkpoints:main

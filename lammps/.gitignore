@@ -4,5 +4,8 @@ examples/bulk_water/logs/
 examples/bulk_water/log.lammps
 examples/bulk_water/trajs/
 examples/bulk_water/*.sh
+examples/bulk_water/energies
+examples/bulk_water/msd
 examples/bulk_water/log.lammps
+examples/bulk_water/property_derivatives
 fluctuation_theory_lammps.egg-info/*

@@ -1,2 +1,0 @@
-OpenMM
-numpy==1.26
