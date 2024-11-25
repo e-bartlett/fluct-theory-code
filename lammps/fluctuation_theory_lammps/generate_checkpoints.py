@@ -1,5 +1,5 @@
 import argparse
-from lammps import PyLammps
+import lammps
 import json
 import os
 from string import Template
@@ -22,8 +22,8 @@ class RestartGenerator:
     os.chdir(Path(self.lammps_file).parent)
   def generate(self):
     with open(self.lammps_file, "r") as lammps_file:
-      L = PyLammps()
-      L.command('log_lammps_nvt')
+      L = lammps.lammps()
+      L.command('log logs/log_lammps_nvt.log')
       lammps_lines = lammps_file.readlines()
       equilibration_ran = False
       for line in lammps_lines:
@@ -32,9 +32,9 @@ class RestartGenerator:
           if "run" in line:
             equilibration_ran = True
         else:
-          L.restart(self.interval, os.path.join(self.restart_dir, "checkpoint_*"))
-          L.reset_timestep(0)
-          L.run(self.num_steps)
+          L.command(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}")
+          L.command("reset_timestep 0")
+          L.command(f"run {self.num_steps}")
   def prepare_substitutions(self):    
     self.substitutions = {
       "job_name": self.job_name,
