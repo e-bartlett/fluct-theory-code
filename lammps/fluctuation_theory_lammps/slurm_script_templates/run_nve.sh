@@ -2,13 +2,11 @@
 # Replaces these headers with the proper configuration for your specific cluster
 
 #SBATCH --job-name=${job_name}_nve
-#SBATCH --partition=sixhour
+#SBATCH --partition=thompson
 #SBATCH --output=logs/nvt_%A_%a.out
 #SBATCH --nodes=1
 #SBATCH --array=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --gres=gpu          
-#SBATCH --constraint=double
 #SBATCH --time=6:00:00
 #SBATCH --array=1-${num_restarts}
 

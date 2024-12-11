@@ -6,5 +6,5 @@
   "dump_frequency": 1,
   "job_name": "Bulk_Water_Example",
   "properties": ["msd"],
-  "compute_properties_commands": ["julia msd.jl"]
+  "compute_properties_commands": ["python msd.py"]
 }

@@ -35,6 +35,11 @@ class Averager:
       temperature_derivative = np.mean(energy_scaled_property, axis=0)
       output_array = np.stack([np.arange(1, self.num_property_steps + 1), temperature_derivative], axis=1)
       np.savetxt(os.path.join("property_derivatives", f"{property}_derivative.csv"), output_array, delimiter=", ", fmt="%f")
+  def check_for_property_files(self):
+    for property in self.properties:
+      for i in range(1, self.num_restarts + 1):
+        if not os.path.exists(f"{property}/{i}.csv"):
+          raise FileNotFoundError(f"Property file {property}/{i}.csv does not exist. Check that logs from the nve step to make sure the property was computed.")
   def prepare_substitutions(self):    
     self.substitutions = {
       "job_name": self.job_name,
@@ -50,6 +55,7 @@ class Averager:
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)
   def submit_job(self):
+    self.check_for_property_files()
     self.prepare_substitutions()
     self.generate_slurm_script()
     os.system(f"sbatch {self.slurm_file_name}")
