@@ -120,7 +120,7 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
 
 2. Create and activate a dedicated Conda environment named `fluc_theory_lammps`:
    ```bash
-   conda create --name fluc_theory_lammps
+   conda create --name fluc_theory_lammps python=3.12
    conda activate fluc_theory_lammps
    ```
 
