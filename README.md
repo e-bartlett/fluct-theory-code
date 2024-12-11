@@ -99,31 +99,50 @@ For a complete example, see the [example script](examples/bulk_water/bulk_water.
 ---
 
 # `fluct-theory-code` (LAMMPS)
-
 ## Installation Instructions
 
-Before starting these instructions, ensure that **LAMMPS** is installed on your cluster.
+Before you begin, ensure that **LAMMPS** is installed on your cluster.
 
-1. **Clone the Repository:**
+### Step 1: Clone the Repository
 
-   ```bash
-   git clone https://github.com/e-bartlett/fluct-theory-code.git
-   ```
+Clone the repository to your local machine:
 
-2. **Install the LAMMPS Package:**
+```bash
+git clone https://github.com/e-bartlett/fluct-theory-code.git
+```
 
-   Navigate to the `lammps` directory and install the package in a dedicated Conda environment named `fluc_theory_lammps`:
+### Step 2: Install the LAMMPS Package
 
+1. Navigate to the `lammps` directory:
    ```bash
    cd lammps
+   ```
+
+2. Create and activate a dedicated Conda environment named `fluc_theory_lammps`:
+   ```bash
    conda create --name fluc_theory_lammps
    conda activate fluc_theory_lammps
+   ```
+
+3. Install `pip` and the package:
+   ```bash
    conda install pip
    pip install .
    ```
 
----
+### Step 3: Install Julia Packages (Optional)
 
+This package includes prewritten analysis code in Julia for calculating properties such as the mean squared displacement. If you'd like to use this analysis code, install Julia and the required packages:
+
+1. Install Julia:
+   ```bash
+   curl -fsSL https://install.julialang.org | sh
+   ```
+
+2. Test the `Chemfiles` package:
+   ```bash
+   julia -e 'using Pkg; Pkg.test("Chemfiles")'
+   ```
 ## Usage
 
 Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, you need:
