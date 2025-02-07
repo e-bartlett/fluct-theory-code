@@ -13,7 +13,6 @@ class Averager:
     self.config = json.load(open(config_file, "r"))
     self.num_restarts = self.config["num_restarts"]
     self.slurm_script_template = "nvt_template.sh"
-    self.num_property_steps = self.config["num_nve_steps"] // self.config["dump_frequency"]
     self.properties = self.config["properties"]
     self.job_name = f"{self.config['job_name']}_averaging"
     os.makedirs("property_derivatives", exist_ok=True)
@@ -24,16 +23,23 @@ class Averager:
         energies[i - 1] = float(next(f))
     energies = energies.reshape(-1, 1)
     delta_E = energies - np.mean(energies)
-    print(f"energies: {energies}")
     for property in self.properties:
-      property_data = np.empty((self.num_restarts, self.num_property_steps), np.float32)
+      with open(f"{property}/1.csv", "r") as f:
+        number_property_steps = 0
+        index = []
+        for line in f:
+          number_property_steps += 1
+          index.append(int(line.split(",")[0]))
+
+      property_data = np.empty((self.num_restarts, number_property_steps), np.float32)
       for i in range(1, self.num_restarts + 1):
-        ith_property = np.loadtxt(f"{property}/{i}.csv", delimiter=",")[:, 1]
-        property_data[i - 1, :] = np.pad(ith_property, (0, self.num_property_steps - ith_property.shape[0]), constant_values=np.nan)
+        ith_property = np.loadtxt(f"{property}/{i}.csv", delimiter=",")
+
+        property_data[i - 1, :] = np.pad(ith_property[:, 1], (0, number_property_steps - ith_property.shape[0]), constant_values=np.nan)
       
       energy_scaled_property = property_data * delta_E
       temperature_derivative = np.mean(energy_scaled_property, axis=0)
-      output_array = np.stack([np.arange(1, self.num_property_steps + 1), temperature_derivative], axis=1)
+      output_array = np.stack([np.array(index), temperature_derivative], axis=1)
       np.savetxt(os.path.join("property_derivatives", f"{property}_derivative.csv"), output_array, delimiter=", ", fmt="%f")
   def check_for_property_files(self):
     for property in self.properties:

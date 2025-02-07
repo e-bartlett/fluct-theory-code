@@ -17,7 +17,7 @@ def write_msds_to_file(file, dump_freq, output_file):
       f.write(f"{time_step}, {avg_msd}\n")
 
 def main(input_file, config_file, output_file):
-  file = mda.Universe(input_file)
+  file = mda.coordinates.XYZ.XYZReader(input_file)
   paramaters = json.load(open(config_file))
   dump_freq = paramaters["dump_frequency"]
   write_msds_to_file(file, dump_freq, output_file)

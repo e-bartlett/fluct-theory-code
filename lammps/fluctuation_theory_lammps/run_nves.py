@@ -7,7 +7,7 @@ from pathlib import Path
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
 class NVERunner:
-  def __init__(self, lammps_file, config_file, job_id = None):
+  def __init__(self, lammps_file, config_file, verbose, task_id = None):
     self.lammps_file = lammps_file
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
@@ -17,22 +17,23 @@ class NVERunner:
     self.job_name = self.config["job_name"]
     self.restart_interval = self.config["num_steps"] // self.config["num_restarts"]
     self.dump_frequency = self.config["dump_frequency"]
-    self.job_id = job_id
+    self.task_id = task_id
     self.properties = self.config["properties"]
     self.compute_properties_commands = self.config["compute_properties_commands"]
+    self.verbose = verbose
     os.makedirs("trajs", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     os.makedirs("energies", exist_ok=True)
     for property in self.properties:
       os.makedirs(os.path.join(property), exist_ok=True)
     self.compute_property_lines = "\n".join(
-      [command + r" trajs/traj_${SLURM_ARRAY_TASK_ID}.xtc config.json " + property + r"/${SLURM_ARRAY_TASK_ID}.csv"  
+      [command + r" trajs/traj_${SLURM_ARRAY_TASK_ID}.xyz config.json " + property + r"/${SLURM_ARRAY_TASK_ID}.csv"  
       for command in self.compute_properties_commands])
   def run_nve(self):
     with open(self.lammps_file, "r") as lammps_file:
       L = lammps.lammps()
-      L.command(f'log {os.path.join("logs", f"lammps_log_{self.job_id}")}')
-      restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.job_id * self.restart_interval}")
+      L.command(f'log {os.path.join("logs", f"lammps_log_{self.task_id}")}')
+      restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.task_id * self.restart_interval}")
       L.command(f'read_restart {restart_path}')
       lammps_lines = lammps_file.readlines()
       commands_to_skip = ["units", "atom_style", "boundary", "read_data", "velocity", "fix"]
@@ -46,11 +47,11 @@ class NVERunner:
     L.command("fix 1 all nve")
     L.command("thermo_style custom step temp etotal pe ke")
     L.command("thermo_modify lost warn")
-    L.command(f'dump traj all xtc {self.dump_frequency} {os.path.join("trajs", f"traj_{self.job_id}.xtc")}')
-    L.command("dump_modify traj unwrap yes")
+    L.command(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}')
+    # L.command("dump_modify traj unwrap yes")
     L.command(f'run 1')
     energy = L.get_thermo("pe") + L.get_thermo("ke")
-    with open(os.path.join("energies", f"energy_{self.job_id}.txt"), "w") as f:
+    with open(os.path.join("energies", f"energy_{self.task_id}.txt"), "w") as f:
       f.write(str(energy))
     # L.dump_modify("traj", "element", *config["element_names"])
     L.command(f'run {self.num_nve_steps - 1}')   
@@ -74,13 +75,17 @@ class NVERunner:
   def submit_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script()
-    os.system(f"sbatch {self.slurm_file_name}")
-
+    task_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
+    if self.verbose:
+      print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{task_id}.out")
+    else:
+      print("Submited Job")
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
   argparser.add_argument("config_file", type=str, help='path to the config file')
+  argparser.add_argument("-v", "--verbose", action="store_true", default=False)
   args = argparser.parse_args()
-  NVERunner(args.lammps_file, args.config_file).submit_job()
+  NVERunner(args.lammps_file, args.config_file, args.verbose).submit_job()
   
       
