@@ -14,7 +14,7 @@ def write_msds_to_file(file, dump_freq, output_file):
     for i, t_current in enumerate(file.trajectory):
       avg_msd = find_average_msd_for_timestep(t0_positions, t_current.positions)
       time_step = i * dump_freq
-      f.write(f"{time_step}, {avg_msd}\n")
+      f.write(f"{time_step} {avg_msd}\n")
 
 def main(input_file, config_file, output_file):
   file = mda.coordinates.XYZ.XYZReader(input_file)
