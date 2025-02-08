@@ -8,13 +8,18 @@ from string import Template
 
 
 class Averager:
-  def __init__(self, config_file):
+  def __init__(self, config_file, calc_act = False):
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
     self.num_restarts = self.config["num_restarts"]
     self.slurm_script_template = "nvt_template.sh"
     self.properties = self.config["properties"]
     self.job_name = f"{self.config['job_name']}_averaging"
+    self.calc_act = calc_act
+    if self.calc_act:
+      if not "msd" in self.properties:
+        raise ValueError("calc_act requires msd as a property")
+      os.makedirs("activation_energies", exist_ok=True)
     os.makedirs("property_derivatives", exist_ok=True)
   def get_temperature_derivative(self):    
     energies = np.empty(self.num_restarts, np.float32)
@@ -39,17 +44,29 @@ class Averager:
       
       energy_scaled_property = property_data * delta_E
       temperature_derivative = np.mean(energy_scaled_property, axis=0)
-      output_array = np.stack([np.array(index), temperature_derivative], axis=1)
+      index = np.array(index)
+      output_array = np.stack([index, temperature_derivative], axis=1)
       np.savetxt(os.path.join("property_derivatives", f"{property}_derivative.dat"), output_array, delimiter=" ", fmt="%f")
+      if self.calc_act and property == "msd":
+        avg_msd = np.stack([index, np.mean(property_data, axis=0)], axis=1)
+        msd_derivative = output_array
+        avg_msd_slope, _ = np.polyfit(avg_msd[:, 0], avg_msd[:, 1], 1)
+        msd_derivative_slope, _ = np.polyfit(msd_derivative[:, 0], msd_derivative[:, 1], 1)
+        os.makedirs("activation_energies", exist_ok=True)
+        with open("activation_energies/total_activation_energy.dat", "w") as f:
+          f.write(f"{msd_derivative_slope / avg_msd_slope}\n")
   def check_for_property_files(self):
     for property in self.properties:
       for i in range(1, self.num_restarts + 1):
         if not os.path.exists(f"{property}/{i}.dat"):
           raise FileNotFoundError(f"Property file {property}/{i}.dat does not exist. Check that logs from the nve step to make sure the property was computed.")
-  def prepare_substitutions(self):    
+  def prepare_substitutions(self):
+    python_code = f"""
+from fluctuation_theory_lammps.averaging import Averager
+Averager("{self.config_file}", {self.calc_act}).get_temperature_derivative()"""    
     self.substitutions = {
       "job_name": self.job_name,
-      "config_file": self.config_file,
+      "python_code": python_code,
     }
   def generate_slurm_script(self):
     inp_file = impresources.files(slurm_script_templates) / "average.sh"
@@ -68,7 +85,8 @@ class Averager:
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument("config_file", type=str, help='path to the config file')
+  argparser.add_argument("--calc_act", action="store_true", default=False)
   args = argparser.parse_args()
-  Averager(args.config_file).submit_job()
+  Averager(args.config_file, args.calc_act).submit_job()
   
       

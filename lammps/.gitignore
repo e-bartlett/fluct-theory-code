@@ -8,4 +8,5 @@ examples/bulk_water/energies
 examples/bulk_water/msd
 examples/bulk_water/log.lammps
 examples/bulk_water/property_derivatives
+examples/bulk_water/activation_energies/*
 fluctuation_theory_lammps.egg-info/*

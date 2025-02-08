@@ -14,9 +14,7 @@ echo Directory is `pwd`
 source activate base
 conda activate fluc_theory_lammps
 
-python -c '
-from fluctuation_theory_lammps.averaging import Averager
-Averager("${config_file}").get_temperature_derivative()
-'
+python -c '${python_code}'
+
 echo Ending Time is `date`
 exit 0
