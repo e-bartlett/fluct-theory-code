@@ -129,20 +129,6 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    conda install pip
    pip install .
    ```
-
-### Step 3: Install Julia Packages (Optional)
-
-This package includes prewritten analysis code in Julia for calculating properties such as the mean squared displacement. If you'd like to use this analysis code, install Julia and the required packages:
-
-1. Install Julia:
-   ```bash
-   curl -fsSL https://install.julialang.org | sh
-   ```
-
-2. Test the `Chemfiles` package:
-   ```bash
-   julia -e 'using Pkg; Pkg.test("Chemfiles")'
-   ```
 ## Usage
 
 Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, you need:
@@ -159,11 +145,9 @@ Navigate to the `lammps/examples/bulk_water` directory, where you will find a `c
    This configuration file must include the following fields:
    - **`num_restarts`**: Number of NVEs to run.
    - **`restarts_dir`**: Directory to save checkpoint files (relative or absolute).
-   - **`num_steps`**: Total number of simulation steps.
    - **`job_name`**: Unique name for the job (no spaces or slashes).
    - **`properties`**: List of property names to compute.
    - **`compute_properties_commands`**: Analysis command list, e.g., `["python script1.py", "bash script2.sh"]`.
-
 ---
 
 ### Analysis Code Specification
@@ -171,25 +155,25 @@ Navigate to the `lammps/examples/bulk_water` directory, where you will find a `c
 #### Input
 Your analysis code must be executable using the following command:
 ```bash
-command traj_j.xtc config.json property_name/output_file_j.csv
+command traj_j.xyz config.json property_name/output_file_j.dat
 ```
 Here:
 - `command`: Corresponds to an entry in `compute_properties_commands`.
-- `traj_j.xtc`: Input trajectory file.
+- `traj_j.xyz`: Input trajectory file.
 - `config.json`: Configuration file (2nd argument).
-- `property_name/output_file_j.csv`: Output file path (3rd argument).
+- `property_name/output_file_j.dat`: Output file path (3rd argument).
 
-Your script processes one trajectory file (`traj_j.xtc`) and outputs the computed property. The package handles parallelization, so you only need to focus on processing one trajectory at a time.
+Your script processes one trajectory file (`traj_j.xyz`) and outputs the computed property. The package handles parallelization, so you only need to focus on processing one trajectory at a time.
 
 #### Output
-The analysis script must write results to a CSV file in the specified output path (`property_name/output_file.csv`) with the following format:
+The analysis script must write results to a dat file (columns seperated by 1 space) in the specified output path (`property_name/output_file.csv`) with the following format:
 
 | **Column**                | **Description**                                          |
 |---------------------------|----------------------------------------------------------|
 | `1`                       | Constant value (e.g., timestep or distance).             |
 | `2`                       | Property to take the temperature derivative of.          |
 
-See the examples/bulk_water/msd.jl file for a julia example
+See the examples/bulk_water/msd.py file for a julia example
 
 ---
 
@@ -231,4 +215,5 @@ To compute inverse temperature derivatives for properties, run:
 ```bash
 average config.json
 ```
-This will create a directory named `property_derivatives`, containing a CSV file for each property with the computed inverse temperature derivatives.
+This will create a directory named `property_derivatives`, containing a CSV file for each property with the computed inverse temperature derivatives.\
+If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if your the one of the property names is `msd`.)
