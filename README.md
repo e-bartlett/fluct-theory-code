@@ -216,4 +216,5 @@ To compute inverse temperature derivatives for properties, run:
 average config.json
 ```
 This will create a directory named `property_derivatives`, containing a CSV file for each property with the computed inverse temperature derivatives.\
-If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if your the one of the property names is `msd`.)
+If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if your the one of the property names is `msd`.) \
+You can also use the ----clean flag to delete all of the other files created when running these codes.
