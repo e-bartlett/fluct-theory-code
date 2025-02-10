@@ -7,7 +7,7 @@ from pathlib import Path
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
 class NVERunner:
-  def __init__(self, lammps_file, config_file, verbose, task_id = None):
+  def __init__(self, lammps_file, config_file, task_id = None):
     self.lammps_file = lammps_file
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
@@ -20,7 +20,6 @@ class NVERunner:
     self.task_id = task_id
     self.properties = self.config["properties"]
     self.compute_properties_commands = self.config["compute_properties_commands"]
-    self.verbose = verbose
     os.makedirs("trajs", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     os.makedirs("energies", exist_ok=True)
@@ -75,17 +74,16 @@ class NVERunner:
   def submit_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script()
-    task_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
-    if self.verbose:
-      print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{task_id}.out")
-    else:
-      print("Submited Job")
+    os.system(f"sbatch {self.slurm_file_name}")
+    print(f"Energies will be stored in {os.path.join(os.getcwd(), 'energies')}")
+    print(f"Trajectories will be stored in {os.path.join(os.getcwd(), 'trajs')}")
+    for property in self.properties:
+      print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
   argparser.add_argument("config_file", type=str, help='path to the config file')
-  argparser.add_argument("-v", "--verbose", action="store_true", default=False)
   args = argparser.parse_args()
-  NVERunner(args.lammps_file, args.config_file, args.verbose).submit_job()
+  NVERunner(args.lammps_file, args.config_file).submit_job()
   
       

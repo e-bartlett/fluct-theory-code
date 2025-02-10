@@ -5,10 +5,11 @@ import os
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
 from string import Template
+import shutil
 
 
 class Averager:
-  def __init__(self, config_file, calc_act = False):
+  def __init__(self, config_file, calc_act = False, clean = False):
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
     self.num_restarts = self.config["num_restarts"]
@@ -16,6 +17,7 @@ class Averager:
     self.properties = self.config["properties"]
     self.job_name = f"{self.config['job_name']}_averaging"
     self.calc_act = calc_act
+    self.clean = clean
     if self.calc_act:
       if not "msd" in self.properties:
         raise ValueError("calc_act requires msd as a property")
@@ -55,6 +57,20 @@ class Averager:
         os.makedirs("activation_energies", exist_ok=True)
         with open("activation_energies/total_activation_energy.dat", "w") as f:
           f.write(f"{msd_derivative_slope / avg_msd_slope}\n")
+    if self.clean:
+      self.clean_up()
+  def clean_up(self):
+    shutil.rmtree("trajs")
+    shutil.rmtree("energies")
+    shutil.rmtree("checkpoints")
+    shutil.rmtree("logs")
+    os.remove("trajs.xyz")
+    os.remove(f"{self.job_name})nvt.sh")
+    os.remove(f"{self.job_name}_nve.sh")
+    os.remove(f"{self.job_name}_averaging_nve.sh")
+    for property in self.properties:
+      shutil.rmtree(property)
+
   def check_for_property_files(self):
     for property in self.properties:
       for i in range(1, self.num_restarts + 1):
@@ -63,7 +79,7 @@ class Averager:
   def prepare_substitutions(self):
     python_code = f"""
 from fluctuation_theory_lammps.averaging import Averager
-Averager("{self.config_file}", {self.calc_act}).get_temperature_derivative()"""    
+Averager("{self.config_file}", {self.calc_act}, {self.clean}).get_temperature_derivative()"""    
     self.substitutions = {
       "job_name": self.job_name,
       "python_code": python_code,
@@ -86,7 +102,8 @@ def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument("config_file", type=str, help='path to the config file')
   argparser.add_argument("--calc_act", action="store_true", default=False)
+  argparser.add_argument("--clean", action="store_true", default=False)
   args = argparser.parse_args()
-  Averager(args.config_file, args.calc_act).submit_job()
+  Averager(args.config_file, args.calc_act, args.clean).submit_job()
   
       

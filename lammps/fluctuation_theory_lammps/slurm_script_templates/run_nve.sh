@@ -20,7 +20,7 @@ conda activate fluc_theory_lammps
 # replace with the paths to your input files
 python <<EOF
 from fluctuation_theory_lammps.run_nves import NVERunner
-NVERunner("${lammps_file}", "${config_file}", False, $${SLURM_ARRAY_TASK_ID}).run_nve()
+NVERunner("${lammps_file}", "${config_file}", $${SLURM_ARRAY_TASK_ID}).run_nve()
 EOF
 
 # compute properties from the trajs

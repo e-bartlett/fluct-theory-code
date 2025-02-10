@@ -8,7 +8,7 @@ from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
 
 class RestartGenerator:
-  def __init__(self, lammps_file, config_file, verbose):
+  def __init__(self, lammps_file, config_file):
     self.lammps_file = lammps_file
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
@@ -18,7 +18,6 @@ class RestartGenerator:
     self.job_name = self.config["job_name"]
     self.slurm_script_template = "nvt_template.sh"
     self.interval = int(self.num_steps/self.num_restarts)
-    self.verbose = verbose
     os.makedirs(self.restart_dir, exist_ok=True)
     os.chdir(Path(self.lammps_file).parent)
   def generate(self):
@@ -55,17 +54,14 @@ class RestartGenerator:
     self.prepare_substitutions()
     self.generate_slurm_script()
     job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
-    if self.verbose:
-      print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{job_id}.out")
-    else:
-      print("Submited Job")
+    print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{job_id}.out")
+    print(f"The resarts are being generated in {os.path.join(os.getcwd(), self.restart_dir)}")
 
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
   argparser.add_argument("config_file", type=str, help='path to the config file')
-  argparser.add_argument("-v", "--verbose", default=False, action="store_true")
   args = argparser.parse_args()
-  RestartGenerator(args.lammps_file, args.config_file, args.verbose).submit_job()
+  RestartGenerator(args.lammps_file, args.config_file).submit_job()
   
       
