@@ -11,4 +11,5 @@ examples/bulk_water/property_derivatives
 examples/bulk_water/activation_energies/*
 examples/bulk_water/fortran_msd
 examples/bulk_water/calc_msd
+examples/bulk_water/average_properties
 fluctuation_theory_lammps.egg-info/*

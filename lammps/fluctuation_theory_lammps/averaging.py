@@ -23,6 +23,7 @@ class Averager:
         raise ValueError("calc_act requires msd as a property")
       os.makedirs("activation_energies", exist_ok=True)
     os.makedirs("property_derivatives", exist_ok=True)
+    os.makedirs("average_properties", exist_ok=True)
   def get_temperature_derivative(self):    
     energies = np.empty(self.num_restarts, np.float32)
     for i in range(1, self.num_restarts + 1):
@@ -49,8 +50,10 @@ class Averager:
       index = np.array(index)
       output_array = np.stack([index, temperature_derivative], axis=1)
       np.savetxt(os.path.join("property_derivatives", f"{property}_derivative.dat"), output_array, delimiter=" ", fmt="%f")
+      average_property = np.stack([index, np.mean(property_data, axis=0)], axis=1)
+      np.savetxt(os.path.join("average_properties", f"{property}_average.dat"), average_property, delimiter=" ", fmt="%f")
       if self.calc_act and property == "msd":
-        avg_msd = np.stack([index, np.mean(property_data, axis=0)], axis=1)
+        avg_msd = average_property
         msd_derivative = output_array
         avg_msd_slope, _ = np.polyfit(avg_msd[:, 0], avg_msd[:, 1], 1)
         msd_derivative_slope, _ = np.polyfit(msd_derivative[:, 0], msd_derivative[:, 1], 1)
