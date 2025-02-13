@@ -12,7 +12,7 @@ import random
 
 
 class Averager:
-  def __init__(self, config_file, calc_act = False, clean = False):
+  def __init__(self, config_file, calc_act = False, clean = False, compress = False):
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
     self.num_restarts = self.config["num_restarts"]
@@ -21,6 +21,7 @@ class Averager:
     self.job_name = f"{self.config['job_name']}_averaging"
     self.calc_act = calc_act
     self.clean = clean
+    self.compress = compress
     if self.calc_act:
       if not "msd" in self.properties:
         raise ValueError("calc_act requires msd as a property")
@@ -75,6 +76,9 @@ class Averager:
           f.write(f"{msd_derivative_slope / avg_msd_slope}\n")
     if self.clean:
       self.clean_up()
+    if self.compress:
+      os.system(f"tar -czvf {self.job_name}_trajs.tar.gz trajs")
+      shutil.rmtree("trajs")
   def clean_up(self):
     shutil.rmtree("trajs")
     shutil.rmtree("energies")
@@ -100,7 +104,7 @@ class Averager:
     headers = headers.substitute({"job_name": self.job_name})  
     python_code = f"""
 from fluctuation_theory_lammps.averaging import Averager
-Averager("{self.config_file}", {self.calc_act}, {self.clean}).get_temperature_derivative()"""    
+Averager("{self.config_file}", {self.calc_act}, {self.clean}, {self.compress}).get_temperature_derivative()"""    
     self.substitutions = {
       "headers": headers,
       "job_name": self.job_name,
@@ -125,7 +129,8 @@ def main():
   argparser.add_argument("config_file", type=str, help='path to the config file')
   argparser.add_argument("--calc_act", action="store_true", default=False)
   argparser.add_argument("--clean", action="store_true", default=False)
+  argparser.add_argument("--compress", action="store_true", default=False)
   args = argparser.parse_args()
-  Averager(args.config_file, args.calc_act, args.clean).submit_job()
+  Averager(args.config_file, args.calc_act, args.clean, args.compress).submit_job()
   
       
