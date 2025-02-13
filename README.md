@@ -126,7 +126,8 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    conda create --name fluc_theory_lammps python=3.12
    conda activate fluc_theory_lammps
    ```
-
+3. Confiugre the package to your cluster.
+     Go to the fluct-theory-code/lammps/fluctuation_theory_lammps/slurm_script_headers directory and modify each slurm script header so it matches what you use for the headers when you submit jobs to your cluster.
 3. Install `pip` and the package:
 
    ```bash
