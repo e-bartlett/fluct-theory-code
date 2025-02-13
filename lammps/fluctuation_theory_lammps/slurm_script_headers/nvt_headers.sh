@@ -1,6 +1,6 @@
-#SBATCH --job-name=nvt
+#SBATCH --job-name=${job_name}
 #SBATCH --partition=sixhour
-#SBATCH --output=logs/nvt_%A.out
+#SBATCH --output=logs/${job_name}_nvt_%A.out
 #SBATCH --nodes=1
 #SBATCH --array=1
 #SBATCH --ntasks-per-node=1

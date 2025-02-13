@@ -4,6 +4,7 @@ import numpy as np
 import os
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
+from fluctuation_theory_lammps import slurm_script_headers
 from string import Template
 import shutil
 
@@ -80,10 +81,16 @@ class Averager:
         if not os.path.exists(f"{property}/{i}.dat"):
           raise FileNotFoundError(f"Property file {property}/{i}.dat does not exist. Check that logs from the nve step to make sure the property was computed.")
   def prepare_substitutions(self):
+    headers_file = impresources.files(slurm_script_headers) / "average_headers.sh"
+    with open(headers_file, "r") as f:
+      headers = f.read()
+    headers = Template(headers)
+    headers = headers.substitute({"job_name": self.job_name})  
     python_code = f"""
 from fluctuation_theory_lammps.averaging import Averager
 Averager("{self.config_file}", {self.calc_act}, {self.clean}).get_temperature_derivative()"""    
     self.substitutions = {
+      "headers": headers,
       "job_name": self.job_name,
       "python_code": python_code,
     }

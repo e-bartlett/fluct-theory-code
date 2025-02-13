@@ -6,6 +6,7 @@ from string import Template
 from pathlib import Path
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
+from fluctuation_theory_lammps import slurm_script_headers
 class NVERunner:
   def __init__(self, lammps_file, config_file, task_id = None):
     self.lammps_file = lammps_file
@@ -54,8 +55,14 @@ class NVERunner:
       f.write(str(energy))
     # L.dump_modify("traj", "element", *config["element_names"])
     L.command(f'run {self.num_nve_steps - 1}')   
-  def prepare_substitutions(self):    
+  def prepare_substitutions(self):  
+    headers_file = impresources.files(slurm_script_headers) / "nve_headers.sh"
+    with open(headers_file, "r") as f:
+      headers = f.read()
+    headers = Template(headers)
+    headers = headers.substitute({"num_restarts": self.num_restarts, "job_name": self.job_name})  
     self.substitutions = {
+      "headers": headers,
       "job_name": self.job_name,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file,

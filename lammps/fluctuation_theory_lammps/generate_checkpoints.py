@@ -6,6 +6,7 @@ from string import Template
 from pathlib import Path
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
+from fluctuation_theory_lammps import slurm_script_headers
 
 class RestartGenerator:
   def __init__(self, lammps_file, config_file):
@@ -35,8 +36,12 @@ class RestartGenerator:
           L.command(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}")
           L.command("reset_timestep 0")
           L.command(f"run {self.num_steps}")
-  def prepare_substitutions(self):    
+  def prepare_substitutions(self):
+    headers_file = impresources.files(slurm_script_headers) / "nvt_headers.sh"
+    with open(headers_file, "r") as f:
+      headers = f.read()
     self.substitutions = {
+      "headers": headers,
       "job_name": self.job_name,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file
@@ -47,6 +52,9 @@ class RestartGenerator:
         template = f.read()
     template = Template(template)
     slurm_script = template.substitute(self.substitutions)
+    # we subsitute twice becuase the headers also have variables
+    slurm_script  = Template(slurm_script)
+    slurm_script = slurm_script.substitute(self.substitutions) 
     self.slurm_file_name = f"{self.job_name}_nvt.sh"
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)
