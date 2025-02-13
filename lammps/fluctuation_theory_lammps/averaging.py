@@ -7,6 +7,8 @@ from fluctuation_theory_lammps import slurm_script_templates
 from fluctuation_theory_lammps import slurm_script_headers
 from string import Template
 import shutil
+import random
+
 
 
 class Averager:
@@ -25,6 +27,16 @@ class Averager:
       os.makedirs("activation_energies", exist_ok=True)
     os.makedirs("property_derivatives", exist_ok=True)
     os.makedirs("average_properties", exist_ok=True)
+
+    self.check_if_nve_completed()
+  
+  def check_if_nve_completed(self):
+    for traj_number in random.sample(range(1, self.num_restarts + 1), 5):
+      traj_file = f"trajs/traj_{traj_number}.xyz"
+      for property in self.properties:
+        property_file = f"{property}/{traj_number}.dat"
+        if not os.path.isfile(traj_file) or not os.path.isfile(property_file):
+          raise FileNotFoundError(f"Trajectory {traj_file} or property {property_file} does not exist. Make sure that the nve step has completed.")
   def get_temperature_derivative(self):    
     energies = np.empty(self.num_restarts, np.float32)
     for i in range(1, self.num_restarts + 1):

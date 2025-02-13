@@ -29,6 +29,13 @@ class NVERunner:
     self.compute_property_lines = "\n".join(
       [command + r" trajs/traj_${SLURM_ARRAY_TASK_ID}.xyz config.json " + property + r"/${SLURM_ARRAY_TASK_ID}.dat"  
       for command, property in zip(self.compute_properties_commands, self.properties)])
+    if not self.are_checkpoints_completed():
+      print("Not all checkpoints have been completed. Make sure that the getLammpsrestarts command has finished before running this command")
+      raise Exception("Not all checkpoints have been completed. Make sure that the getLammpsrestarts command has finished before running this command")
+  
+  def are_checkpoints_completed(self):
+    return os.path.isdir(self.restart_dir) and len(os.listdir(os.path.join(self.restart_dir))) == self.num_restarts
+
   def run_nve(self):
     with open(self.lammps_file, "r") as lammps_file:
       L = lammps.lammps()
