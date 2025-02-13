@@ -175,6 +175,7 @@ Where:
 - `property_name/output_file_j.dat`: Output file path (3rd argument).
 
 The script should process one trajectory file (`traj_j.xyz`) and output the computed property. The package handles parallelization, so you only need to focus on processing one trajectory at a time.
+See  
 
 #### Output
 
@@ -185,7 +186,7 @@ The analysis script must write results to a `.dat` file (columns separated by on
 | `1`        | Constant value (e.g., timestep or distance).               |
 | `2`        | Property to take the temperature derivative of.            |
 
-See the `examples/bulk_water/msd.py` file for an example.
+See the [python example](lammps/examples/bulk_water/msd.py) or the [fortran example](lammps/examples/bulk_water/msd.f90)
 
 ---
 
@@ -215,6 +216,7 @@ See the `examples/bulk_water/msd.py` file for an example.
 ---
 
 ### Running NVEs
+If you would like to use the fortran example to calculate the msd. Compilie the fortran code into an executable named calc_msd. If you would like to only use the python version delete the fortran parts of the config.json file.
 
 Once the NVT simulation is complete and restart files are saved, run:
 
