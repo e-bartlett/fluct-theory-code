@@ -98,14 +98,15 @@ For a complete example, see the [example script](examples/bulk_water/bulk_water.
 
 ---
 
-# `fluct-theory-code` (LAMMPS)
+# Fluctuation Theory Code (LAMMPS)
+
 ## Installation Instructions
 
 Before you begin, ensure that **LAMMPS** is installed on your cluster.
 
 ### Step 1: Clone the Repository
 
-Clone the repository to your local machine:
+Clone the repository to your local machine by running:
 
 ```bash
 git clone https://github.com/e-bartlett/fluct-theory-code.git
@@ -114,95 +115,113 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
 ### Step 2: Install the LAMMPS Package
 
 1. Navigate to the `lammps` directory:
+
    ```bash
    cd lammps
    ```
 
 2. Create and activate a dedicated Conda environment named `fluc_theory_lammps`:
+
    ```bash
    conda create --name fluc_theory_lammps python=3.12
    conda activate fluc_theory_lammps
    ```
 
 3. Install `pip` and the package:
+
    ```bash
    conda install pip
    pip install .
    ```
+
+---
+
 ## Usage
 
-Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, you need:
+Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, follow these instructions:
 
-1. **Standard LAMMPS Input Files**:  
-   Your LAMMPS input file must be named `in.nvt` and must include **two run commands**:
+1. **LAMMPS Input Files**:  
+   Your LAMMPS input file should be named `in.nvt`, and it must include **two run commands**:
    - One for equilibration.
    - One for the actual NVT simulation.
 
 2. **Analysis Codes**:  
-   Provide analysis scripts for each property you want to compute (see file specifications below).
+   Provide analysis scripts for each property you want to compute (see specifications below).
 
 3. **`config.json` File**:  
-   This configuration file must include the following fields:
+   This configuration file must contain the following fields:
    - **`num_restarts`**: Number of NVEs to run.
    - **`restarts_dir`**: Directory to save checkpoint files (relative or absolute).
    - **`job_name`**: Unique name for the job (no spaces or slashes).
    - **`properties`**: List of property names to compute.
-   - **`compute_properties_commands`**: Analysis command list, e.g., `["python script1.py", "bash script2.sh"]`.
+   - **`compute_properties_commands`**: List of analysis commands (e.g., `["python script1.py", "bash script2.sh"]`).
+
 ---
 
 ### Analysis Code Specification
 
 #### Input
-Your analysis code must be executable using the following command:
+
+Your analysis code must be executable with the following command:
+
 ```bash
 command traj_j.xyz config.json property_name/output_file_j.dat
 ```
-Here:
+
+Where:
 - `command`: Corresponds to an entry in `compute_properties_commands`.
 - `traj_j.xyz`: Input trajectory file.
 - `config.json`: Configuration file (2nd argument).
 - `property_name/output_file_j.dat`: Output file path (3rd argument).
 
-Your script processes one trajectory file (`traj_j.xyz`) and outputs the computed property. The package handles parallelization, so you only need to focus on processing one trajectory at a time.
+The script should process one trajectory file (`traj_j.xyz`) and output the computed property. The package handles parallelization, so you only need to focus on processing one trajectory at a time.
 
 #### Output
-The analysis script must write results to a dat file (columns seperated by 1 space) in the specified output path (`property_name/output_file.csv`) with the following format:
 
-| **Column**                | **Description**                                          |
-|---------------------------|----------------------------------------------------------|
-| `1`                       | Constant value (e.g., timestep or distance).             |
-| `2`                       | Property to take the temperature derivative of.          |
+The analysis script must write results to a `.dat` file (columns separated by one space) at the specified output path (`property_name/output_file.dat`). The file format should be:
 
-See the examples/bulk_water/msd.py file for a julia example
+| **Column** | **Description**                                            |
+|------------|------------------------------------------------------------|
+| `1`        | Constant value (e.g., timestep or distance).               |
+| `2`        | Property to take the temperature derivative of.            |
+
+See the `examples/bulk_water/msd.py` file for an example.
 
 ---
 
 ### Running the NVT Simulation
 
 1. **Activate the Conda Environment**:
+
    ```bash
    conda activate fluc_theory_lammps
    ```
 
 2. **Run the Simulation**:  
    Navigate to the `examples/bulk_water` directory and run:
+
    ```bash
    getLammpsrestarts in.nvt config.json
    ```
+
    For custom configurations, create a directory with your configuration and input files, then run:
+
    ```bash
    getLammpsrestarts in.nvt your_config_file
    ```
+
    This will generate simulation checkpoints based on the specified configuration.
 
 ---
 
 ### Running NVEs
 
-Once the NVT simulation has completed and restart files have been saved, run:
+Once the NVT simulation is complete and restart files are saved, run:
+
 ```bash
 run_nve in.nvt config.json
 ```
+
 This command will:
 1. Generate trajectories for each NVE.
 2. Run the analysis code on the trajectories.
@@ -212,9 +231,68 @@ This command will:
 ### Computing Inverse Temperature Derivatives
 
 To compute inverse temperature derivatives for properties, run:
+
 ```bash
 average config.json
 ```
-This will create a directory named `property_derivatives`, containing a CSV file for each property with the computed inverse temperature derivatives.\
-If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if your the one of the property names is `msd`.) \
-You can also use the ----clean flag to delete all of the other files created when running these codes.
+
+This will create a directory named `property_derivatives`, containing a CSV file for each property with the computed inverse temperature derivatives.
+
+If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if one of the property names is `msd`.)
+
+You can also use the `--clean` flag to delete all files created during the process.
+
+---
+
+## Project Layout
+
+When using `fluc-theory-code` for your own system, the layout should be as follows:
+
+```
+your_project_name/       # This can be any name you choose
+├── config.json          # Configuration file
+├── in.nvt               # LAMMPS input file
+├── property1.py         # Example property analysis script
+├── property2_executable # Another analysis script or executable
+```
+
+If you don't want to place your property calculation codes in the same directory as the input files, you can specify an absolute path when providing the commands in `config.json` (see the analysis code specifications).
+
+After running all three steps, your project directory will look like this:
+
+```
+your_project_name/
+├── config.json
+├── in.nvt
+├── property1.py
+├── property2_executable
+├── root/
+├── checkpoints/
+│   ├── file1.txt
+│   ├── file2.txt
+├── logs/
+│   ├── nvt_log.out
+│   ├── nve_log1.out
+│   ├── nve_log2.out
+├── energies/
+│   ├── energy_1.txt
+│   ├── energy_2.txt
+├── property1/
+│   ├── 1.dat
+│   ├── 2.dat
+├── property2/
+│   ├── 1.dat
+│   ├── 2.dat
+├── trajs/
+│   ├── traj1.xyz
+│   ├── traj2.xyz
+├── traj.xyz (nvt_traj)
+```
+
+---
+
+
+
+
+
+
