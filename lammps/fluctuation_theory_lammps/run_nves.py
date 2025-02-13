@@ -27,7 +27,7 @@ class NVERunner:
       os.makedirs(os.path.join(property), exist_ok=True)
     self.compute_property_lines = "\n".join(
       [command + r" trajs/traj_${SLURM_ARRAY_TASK_ID}.xyz config.json " + property + r"/${SLURM_ARRAY_TASK_ID}.dat"  
-      for command in self.compute_properties_commands])
+      for command, property in zip(self.compute_properties_commands, self.properties)])
   def run_nve(self):
     with open(self.lammps_file, "r") as lammps_file:
       L = lammps.lammps()
