@@ -186,7 +186,7 @@ The analysis script must write results to a `.dat` file (columns separated by on
 | `1`        | Constant value (e.g., timestep or distance).               |
 | `2`        | Property to take the temperature derivative of.            |
 
-See the [example script](lammps/examples/bulk_water/msd.py) file for python example and [example script](lammps/examples/bulk_water/msd.f90) for a fortran example
+See the [python example](lammps/examples/bulk_water/msd.py) or the [fortran example](lammps/examples/bulk_water/msd.f90)
 
 ---
 
