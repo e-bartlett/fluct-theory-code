@@ -243,7 +243,9 @@ This will create a directory named `property_derivatives`, containing a CSV file
 
 If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if one of the property names is `msd`.)
 
-You can also use the `--clean` flag to delete all files created during the process.
+You can also use the `--clean` flag to delete all files created during the process. \
+
+Additionally adding the `--compress` flag will compress the trajectories.
 
 ---
 
