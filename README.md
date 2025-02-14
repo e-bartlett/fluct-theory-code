@@ -154,6 +154,8 @@ Navigate to the `lammps/examples/bulk_water` directory, where you will find a `c
    - **`num_restarts`**: Number of NVEs to run.
    - **`restarts_dir`**: Directory to save checkpoint files (relative or absolute).
    - **`job_name`**: Unique name for the job (no spaces or slashes).
+   - **`num_stes`**:Number of steps for the NVT Run
+   - **`num_nve_steps`: Number of steps in each NVE Run,
    - **`properties`**: List of property names to compute.
    - **`compute_properties_commands`**: List of analysis commands (e.g., `["python script1.py", "bash script2.sh"]`).
 
