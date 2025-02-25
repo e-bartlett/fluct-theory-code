@@ -1,5 +1,4 @@
 import argparse
-import lammps
 import json
 import os
 from string import Template
@@ -22,20 +21,19 @@ class RestartGenerator:
     os.makedirs(self.restart_dir, exist_ok=True)
     os.chdir(Path(self.lammps_file).parent)
   def generate(self):
-    with open(self.lammps_file, "r") as lammps_file:
-      L = lammps.lammps()
-      L.command('log logs/log_lammps_nvt.log')
+    with open(self.lammps_file, "r") as lammps_file, open("in_modified.nvt", "w") as out_file:
+      out_file.write('log logs/log_lammps_nvt.log')
       lammps_lines = lammps_file.readlines()
       equilibration_ran = False
       for line in lammps_lines:
         if "run" not in line or equilibration_ran is False:
-          L.command(line)
+          out_file.write(line)
           if "run" in line:
             equilibration_ran = True
         else:
-          L.command(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}")
-          L.command("reset_timestep 0")
-          L.command(f"run {self.num_steps}")
+          out_file.write(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}\n")
+          out_file.write("reset_timestep 0\n")
+          out_file.write(f"run {self.num_steps}\n")
   def prepare_substitutions(self):
     headers_file = impresources.files(slurm_script_headers) / "nvt_headers.sh"
     with open(headers_file, "r") as f:

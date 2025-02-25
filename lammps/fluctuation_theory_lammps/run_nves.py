@@ -37,11 +37,14 @@ class NVERunner:
     return os.path.isdir(self.restart_dir) and len(os.listdir(os.path.join(self.restart_dir))) == self.num_restarts
 
   def run_nve(self):
-    with open(self.lammps_file, "r") as lammps_file:
+    os.makedirs("nve_lammps_inputs", exist_ok=True)
+    with open(self.lammps_file, "r") as lammps_file, open(f"nve_lammps_inputs/in_modified_{self.task_id}.nve", "w") as out_file:
       L = lammps.lammps()
-      L.command(f'log {os.path.join("logs", f"lammps_log_{self.task_id}")}')
-      restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.task_id * self.restart_interval}")
+      L.command(f'log {os.path.join("logs", f"pylammps_log_{self.task_id}")}\n')
+      out_file.write(f'log {os.path.join("logs", f"lammps_log_{self.task_id}")}\n')
+      restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.task_id * self.restart_interval}\n")
       L.command(f'read_restart {restart_path}')
+      out_file.write(f'read_restart {restart_path}')
       lammps_lines = lammps_file.readlines()
       commands_to_skip = ["units", "atom_style", "boundary", "read_data", "velocity", "fix"]
       for line in lammps_lines:
@@ -50,18 +53,21 @@ class NVERunner:
         if line.startswith("run"):
           break
         L.command(line)
+        out_file.write(line)
     # add nve modifications
-    L.command("fix 1 all nve")
-    L.command("thermo_style custom step temp etotal pe ke")
-    L.command("thermo_modify lost warn")
-    L.command(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}')
+      L.command("fix 1 all nve\n")
+      out_file.write("fix 1 all nve\n")
+      L.command("thermo_style custom step temp etotal pe ke\n")
+      out_file.write("thermo_style custom step temp etotal pe ke\n")
+      L.command("thermo_modify lost warn\n")
+      out_file.write("thermo_modify lost warn\n")
+      out_file.write(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}\n')
+      out_file.write(f"run {self.num_nve_steps}")
     # L.command("dump_modify traj unwrap yes")
     L.command(f'run 1')
     energy = L.get_thermo("pe") + L.get_thermo("ke")
     with open(os.path.join("energies", f"energy_{self.task_id}.txt"), "w") as f:
       f.write(str(energy))
-    # L.dump_modify("traj", "element", *config["element_names"])
-    L.command(f'run {self.num_nve_steps - 1}')   
   def prepare_substitutions(self):  
     headers_file = impresources.files(slurm_script_headers) / "nve_headers.sh"
     with open(headers_file, "r") as f:
