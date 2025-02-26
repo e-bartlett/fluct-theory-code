@@ -152,7 +152,6 @@ Navigate to the `lammps/examples/bulk_water` directory, where you will find a `c
 3. **`config.json` File**:  
    This configuration file must contain the following fields:
    - **`num_restarts`**: Number of NVEs to run.
-   - **`restarts_dir`**: Directory to save checkpoint files (relative or absolute).
    - **`job_name`**: Unique name for the job (no spaces or slashes).
    - **`num_steps`**:Number of steps for the NVT Run
    - **`num_nve_steps`**: Number of steps in each NVE Run,
@@ -214,7 +213,7 @@ See the [python example](lammps/examples/bulk_water/msd.py) or the [fortran exam
    getLammpsrestarts in.nvt your_config_file
    ```
 
-   This will generate simulation checkpoints based on the specified configuration.
+   This will generate a lammps input file `in_modified.nvt` that generates simulation checkpoints based on the specified configuration. In the `checkpoints/` dir. Then a slurm script is submited that runs the lammps job.
 
 ---
 
@@ -230,6 +229,9 @@ run_nve in.nvt config.json
 This command will:
 1. Generate trajectories for each NVE.
 2. Run the analysis code on the trajectories.
+
+Similar to the nvt each nve gets it's own lammps input file titled `nve_lammps_inputs/in_modified_1.nve` where 1 is the job number. There will be `num_restarts` number of nve files generated.
+The trajectories for each nve goes in the `trajs/traj_{traj_number}.xyz` file. For each property a directory is created storing the calcuation of that property for each nve. The directories are by the name of the property in the config file.
 
 ---
 
