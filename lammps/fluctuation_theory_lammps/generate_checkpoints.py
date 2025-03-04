@@ -13,8 +13,8 @@ class RestartGenerator:
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
     self.num_restarts = self.config["num_restarts"]
-    self.restart_dir = self.config["restarts_dir"]
-    self.num_steps = self.config["num_steps"]
+    self.restart_dir = "checkpoints"
+    self.num_steps = int(self.config["num_steps"])
     self.job_name = self.config["job_name"]
     self.slurm_script_template = "nvt_template.sh"
     self.interval = int(self.num_steps/self.num_restarts)

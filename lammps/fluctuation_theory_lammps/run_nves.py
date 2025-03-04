@@ -12,12 +12,12 @@ class NVERunner:
     self.lammps_file = lammps_file
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
-    self.num_restarts = self.config["num_restarts"]
+    self.num_restarts = int(self.config["num_restarts"])
     self.restart_dir = self.config["restarts_dir"]
-    self.num_nve_steps = self.config["num_nve_steps"]
+    self.num_nve_steps = int(self.config["num_nve_steps"])
     self.job_name = self.config["job_name"]
-    self.restart_interval = self.config["num_steps"] // self.config["num_restarts"]
-    self.dump_frequency = self.config["dump_frequency"]
+    self.restart_interval = int(self.config["num_steps"] // self.config["num_restarts"])
+    self.dump_frequency = int(self.config["dump_frequency"])
     self.task_id = task_id
     self.properties = self.config["properties"]
     self.compute_properties_commands = self.config["compute_properties_commands"]

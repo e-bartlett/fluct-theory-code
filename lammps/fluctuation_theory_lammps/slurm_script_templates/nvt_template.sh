@@ -12,7 +12,7 @@ python -c '
 from fluctuation_theory_lammps.generate_checkpoints import RestartGenerator
 RestartGenerator("${lammps_file}", "${config_file}").generate()
 '
-export OMP_NUM_THREADS=5
+export OMP_NUM_THREADS=10
 mpirun -np 2 lmp_mpi -in in_modified.nvt
 echo Ending Time is `date`
 exit 0
