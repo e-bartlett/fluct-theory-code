@@ -16,7 +16,7 @@ EOF
 module load lammps
 export OMP_NUM_THREADS=10
 mpirun -np 2 lmp_mpi -in nve_lammps_inputs/in_modified_$${SLURM_ARRAY_TASK_ID}.nve
-
+get_energy logs/lammps_log_$${SLURM_ARRAY_TASK_ID} energies/energy_$${SLURM_ARRAY_TASK_ID}.txt
 # compute properties from the trajs
 ${compute_properties_commands}
 

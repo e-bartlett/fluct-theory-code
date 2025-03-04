@@ -30,7 +30,7 @@ timestep	1.0
 
 
 fix 1 all nve
-thermo_style custom step temp etotal pe ke
+thermo_style yaml
 thermo_modify lost warn
 dump traj all xyz 1 trajs/traj_3.xyz
 run 40
