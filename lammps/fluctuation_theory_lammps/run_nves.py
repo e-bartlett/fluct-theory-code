@@ -70,8 +70,8 @@ class NVERunner:
       "num_restarts": self.num_restarts,
       "compute_properties_commands": self.compute_property_lines
     }
-  def generate_slurm_script(self):
-    inp_file = impresources.files(slurm_script_templates) / "run_nve.sh"
+  def generate_slurm_script(self, file):
+    inp_file = impresources.files(slurm_script_templates) / file
     with inp_file.open("rt") as f:
         template = f.read()
     template = Template(template)
@@ -81,12 +81,19 @@ class NVERunner:
       file.write(slurm_script)
   def submit_job(self):
     self.prepare_substitutions()
-    self.generate_slurm_script()
+    self.generate_slurm_script("nve_headers.sh")
     os.system(f"sbatch {self.slurm_file_name}")
     print(f"Energies will be stored in {os.path.join(os.getcwd(), 'energies')}")
     print(f"Trajectories will be stored in {os.path.join(os.getcwd(), 'trajs')}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
+  def rerun_analysis_job(self):
+    self.prepare_substitutions()
+    self.generate_slurm_script("rerun_analysis_template.sh")
+    os.system(f"sbatch {self.slurm_file_name}")
+    for property in self.properties:
+      print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
+    
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
@@ -94,4 +101,10 @@ def main():
   args = argparser.parse_args()
   NVERunner(args.lammps_file, args.config_file).submit_job()
   
-      
+def rerun_analysis():
+  argparser = argparse.ArgumentParser()
+  argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
+  argparser.add_argument("config_file", type=str, help='path to the config file')
+  args = argparser.parse_args()
+  NVERunner(args.lammps_file, args.config_file).rerun_analysis_job()
+

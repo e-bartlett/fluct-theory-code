@@ -17,6 +17,7 @@ getLammpsrestarts = "fluctuation_theory_lammps.generate_checkpoints:main"
 run_nve = "fluctuation_theory_lammps.run_nves:main"
 average = "fluctuation_theory_lammps.averaging:main"
 get_energy = "fluctuation_theory_lammps.get_energies:main"
+rerun_analysis = "fluctuation_theory_lammps.run_nves:rerun_analysis"
 
 [options]
 include_package_data = true
