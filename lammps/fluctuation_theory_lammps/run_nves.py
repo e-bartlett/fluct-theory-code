@@ -20,6 +20,7 @@ class NVERunner:
     self.task_id = task_id
     self.properties = self.config["properties"]
     self.compute_properties_commands = self.config["compute_properties_commands"]
+    self.headers_file = self.config["nve_headers_file"] if "nve_headers_file" in self.config else impresources.files(slurm_script_headers) / "nve_headers.sh"
     os.makedirs("trajs", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     os.makedirs("energies", exist_ok=True)
@@ -40,36 +41,66 @@ class NVERunner:
     with open(self.lammps_file, "r") as lammps_file, open(f"nve_lammps_inputs/in_modified_{self.task_id}.nve", "w") as out_file:
       out_file.write(f'log {os.path.join("logs", f"lammps_log_{self.task_id}")}\n')
       restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.task_id * self.restart_interval}\n")
-      out_file.write(f'read_restart {restart_path}')
       lammps_lines = lammps_file.readlines()
-      commands_to_skip = ["units", "atom_style", "boundary", "read_data", "velocity", "fix"]
+      commands_to_skip = ["read_data", "velocity", "fix"]
       for line in lammps_lines:
-        if line.startswith(tuple(commands_to_skip)):
+        if line.startswith("fix") and "shake" in line:
+          out_file.write(line)
+        elif line.startswith("read_data"):
+          out_file.write(f'read_restart {restart_path}')
+        elif line.startswith(tuple(commands_to_skip)):
           continue
-        if line.startswith("run"):
+        elif line.startswith("run"):
           break
-        out_file.write(line)
+        else:
+          out_file.write(line)
     # add nve modifications
-      out_file.write("fix 1 all nve\n")
+      out_file.write("fix 2 all nve\n")
       out_file.write("thermo_style yaml\n")
       out_file.write("thermo_modify lost warn\n")
       out_file.write(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}\n')
       out_file.write(f"run {self.num_nve_steps}")
     # L.command("dump_modify traj unwrap yes")
   def prepare_substitutions(self):  
-    headers_file = impresources.files(slurm_script_headers) / "nve_headers.sh"
-    with open(headers_file, "r") as f:
+    with open(self.headers_file, "r") as f:
       headers = f.read()
     headers = Template(headers)
-    headers = headers.substitute({"num_restarts": self.num_restarts, "job_name": self.job_name})  
+    headers = headers.substitute({"restart_list": f"1-{self.num_restarts}", "job_name": self.job_name})  
     self.substitutions = {
       "headers": headers,
       "job_name": self.job_name,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file,
-      "num_restarts": self.num_restarts,
+      "restart_list": f"1-{self.num_restarts}",
       "compute_properties_commands": self.compute_property_lines
     }
+  def missing_substitutions(self):
+    missing_trajs = set()
+    for property in self.properties:
+      present_trajs = [int(traj.split(".")[0]) for traj in os.listdir(property)]
+      missing_trajs = missing_trajs | (set(range(1, self.num_restarts + 1)) - set(present_trajs))
+
+    present_energies = [int(file.split("_")[1].split(".")[0]) for file in os.listdir("energies")]
+    missing_trajs = missing_trajs | (set(range(1, self.num_restarts + 1)) - set(present_energies))
+
+    self.missing_trajs = list(missing_trajs)
+    self.missing_trajs.sort()
+
+    with open(self.headers_file, "r") as f:
+      headers = f.read()
+    headers = Template(headers)
+    headers = headers.substitute({
+      "restart_list": "[" + ",".join([str(traj_number) for traj_number in self.missing_trajs]) + "]",
+      "job_name": self.job_name
+    })  
+    self.substitutions = {
+      "headers": headers,
+      "job_name": self.job_name,
+      "config_file": self.config_file,
+      "lammps_file": self.lammps_file,
+      "compute_properties_commands": self.compute_property_lines
+    }
+
   def generate_slurm_script(self, file):
     inp_file = impresources.files(slurm_script_templates) / file
     with inp_file.open("rt") as f:
@@ -81,7 +112,7 @@ class NVERunner:
       file.write(slurm_script)
   def submit_job(self):
     self.prepare_substitutions()
-    self.generate_slurm_script("nve_headers.sh")
+    self.generate_slurm_script("run_nve.sh")
     os.system(f"sbatch {self.slurm_file_name}")
     print(f"Energies will be stored in {os.path.join(os.getcwd(), 'energies')}")
     print(f"Trajectories will be stored in {os.path.join(os.getcwd(), 'trajs')}")
@@ -90,6 +121,12 @@ class NVERunner:
   def rerun_analysis_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script("rerun_analysis_template.sh")
+    os.system(f"sbatch {self.slurm_file_name}")
+    for property in self.properties:
+      print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
+  def run_missing(self):
+    self.missing_substitutions()
+    self.generate_slurm_script("run_nve.sh")
     os.system(f"sbatch {self.slurm_file_name}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
@@ -108,3 +145,9 @@ def rerun_analysis():
   args = argparser.parse_args()
   NVERunner(args.lammps_file, args.config_file).rerun_analysis_job()
 
+def run_missing():
+  argparser = argparse.ArgumentParser()
+  argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
+  argparser.add_argument("config_file", type=str, help='path to the config file')
+  args = argparser.parse_args()
+  NVERunner(args.lammps_file, args.config_file).run_missing()

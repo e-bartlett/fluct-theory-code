@@ -6,4 +6,4 @@
 #SBATCH --constraint=avx512
 #SBATCH --ntasks-per-node=10
 #SBATCH --time=6:00:00
-#SBATCH --array=1-${num_restarts}
+#SBATCH --array=${restart_list}

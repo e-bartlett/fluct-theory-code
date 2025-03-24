@@ -17,6 +17,7 @@ class RestartGenerator:
     self.num_steps = int(self.config["num_steps"])
     self.job_name = self.config["job_name"]
     self.slurm_script_template = "nvt_template.sh"
+    self.slurm_script_headers = self.config["nvt_headers_file"] if "nvt_headers_file" in self.config else impresources.files(slurm_script_headers) / "nvt_headers.sh"
     self.interval = int(self.num_steps/self.num_restarts)
     os.makedirs(self.restart_dir, exist_ok=True)
     os.chdir(Path(self.lammps_file).parent)
@@ -35,8 +36,7 @@ class RestartGenerator:
           out_file.write("reset_timestep 0\n")
           out_file.write(f"run {self.num_steps}\n")
   def prepare_substitutions(self):
-    headers_file = impresources.files(slurm_script_headers) / "nvt_headers.sh"
-    with open(headers_file, "r") as f:
+    with open(self.slurm_script_headers, "r") as f:
       headers = f.read()
     self.substitutions = {
       "headers": headers,
