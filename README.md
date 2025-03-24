@@ -245,7 +245,7 @@ average config.json
 
 This will create a directory named `property_derivatives`, containing a CSV file for each property with the computed inverse temperature derivatives.
 
-If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if one of the property names is `msd`.)
+If one of the properties is the mean squared displacement, you can calculate the activation energy of diffusion by adding the `--calc_act` flag to the average command. (This only works if one of the property names is `msd` or `msd_atom_type` like `msd_water`.)
 
 You can also use the `--clean` flag to delete all files created during the process. \
 
@@ -297,7 +297,9 @@ your_project_name/
 │   ├── traj2.xyz
 ├── traj.xyz (nvt_traj)
 ```
-
+## Other Helpful Commands
+- **`rerun_analysis`**: Runs the analysis code from the NVE step but does not rerun the NVEs.
+- **`run_missing`**: Finds all of energy files and trajectories that are missing and only runs those NVEs.
 ---
 
 
