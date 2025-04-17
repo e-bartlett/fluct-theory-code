@@ -49,16 +49,12 @@ class Averager:
     energies = energies.reshape(-1, 1) # (num_restarts, 1)
     delta_E = energies - np.mean(energies, axis=0) # (num_restarts, 1)
     for property in self.properties:
-      with open(f"{property}/1.dat", "r") as f:
-        number_property_steps = 0
-        index = []
-        for line in f:
-          number_property_steps += 1
-          index.append(int(line.split(" ")[0]))
-
+      prop_1 = np.genfromtxt(f"{property}/1.dat")
+      number_property_steps = prop_1.shape[0]
+      index = prop_1[:, 0]
       property_data = np.empty((self.num_restarts, number_property_steps), np.float32) # (num_restarts, number_property_steps)
       for i in range(1, self.num_restarts + 1):
-        ith_property = np.loadtxt(f"{property}/{i}.dat", delimiter=" ")
+        ith_property = np.genfromtxt(f"{property}/{i}.dat")
 
         property_data[i - 1, :] = np.pad(ith_property[:, 1], (0, number_property_steps - ith_property.shape[0]), constant_values=np.nan)
       
