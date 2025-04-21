@@ -1,0 +1,15 @@
+build/
+examples/bulk_water/checkpoints/
+examples/bulk_water/logs/
+examples/bulk_water/log.lammps
+examples/bulk_water/trajs/
+examples/bulk_water/*.sh
+examples/bulk_water/energies
+examples/bulk_water/msd
+examples/bulk_water/log.lammps
+examples/bulk_water/property_derivatives
+examples/bulk_water/activation_energies/*
+examples/bulk_water/fortran_msd
+examples/bulk_water/calc_msd
+examples/bulk_water/average_properties
+fluctuation_theory_lammps.egg-info/*

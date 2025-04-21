@@ -1,0 +1,153 @@
+import argparse
+import json
+import os
+from string import Template
+from pathlib import Path
+from importlib import resources as impresources
+from fluctuation_theory_lammps import slurm_script_templates
+from fluctuation_theory_lammps import slurm_script_headers
+class NVERunner:
+  def __init__(self, lammps_file, config_file, task_id = None):
+    self.lammps_file = lammps_file
+    self.config_file = config_file
+    self.config = json.load(open(config_file, "r"))
+    self.num_restarts = int(self.config["num_restarts"])
+    self.restart_dir = self.config["restarts_dir"]
+    self.num_nve_steps = int(self.config["num_nve_steps"])
+    self.job_name = self.config["job_name"]
+    self.restart_interval = int(self.config["num_steps"] // self.config["num_restarts"])
+    self.dump_frequency = int(self.config["dump_frequency"])
+    self.task_id = task_id
+    self.properties = self.config["properties"]
+    self.compute_properties_commands = self.config["compute_properties_commands"]
+    self.headers_file = self.config["nve_headers_file"] if "nve_headers_file" in self.config else impresources.files(slurm_script_headers) / "nve_headers.sh"
+    os.makedirs("trajs", exist_ok=True)
+    os.makedirs("logs", exist_ok=True)
+    os.makedirs("energies", exist_ok=True)
+    for property in self.properties:
+      os.makedirs(os.path.join(property), exist_ok=True)
+    self.compute_property_lines = "\n".join(
+      [command + r" trajs/traj_${SLURM_ARRAY_TASK_ID}.xyz config.json " + property + r"/${SLURM_ARRAY_TASK_ID}.dat"  
+      for command, property in zip(self.compute_properties_commands, self.properties)])
+    if not self.are_checkpoints_completed():
+      print("Not all checkpoints have been completed. Make sure that the getLammpsrestarts command has finished before running this command")
+      raise Exception("Not all checkpoints have been completed. Make sure that the getLammpsrestarts command has finished before running this command")
+  
+  def are_checkpoints_completed(self):
+    return os.path.isdir(self.restart_dir) and len(os.listdir(os.path.join(self.restart_dir))) == self.num_restarts
+
+  def run_nve(self):
+    os.makedirs("nve_lammps_inputs", exist_ok=True)
+    with open(self.lammps_file, "r") as lammps_file, open(f"nve_lammps_inputs/in_modified_{self.task_id}.nve", "w") as out_file:
+      out_file.write(f'log {os.path.join("logs", f"lammps_log_{self.task_id}")}\n')
+      restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.task_id * self.restart_interval}\n")
+      lammps_lines = lammps_file.readlines()
+      commands_to_skip = ["read_data", "velocity", "fix"]
+      for line in lammps_lines:
+        if line.startswith("fix") and "shake" in line:
+          out_file.write(line)
+        elif line.startswith("read_data"):
+          out_file.write(f'read_restart {restart_path}')
+        elif line.startswith(tuple(commands_to_skip)):
+          continue
+        elif line.startswith("run"):
+          break
+        else:
+          out_file.write(line)
+    # add nve modifications
+      out_file.write("fix 2 all nve\n")
+      out_file.write("thermo_style yaml\n")
+      out_file.write("thermo_modify lost warn\n")
+      out_file.write(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}\n')
+      out_file.write(f"run {self.num_nve_steps}")
+    # L.command("dump_modify traj unwrap yes")
+  def prepare_substitutions(self):  
+    with open(self.headers_file, "r") as f:
+      headers = f.read()
+    headers = Template(headers)
+    headers = headers.substitute({"restart_list": f"1-{self.num_restarts}", "job_name": self.job_name})  
+    self.substitutions = {
+      "headers": headers,
+      "job_name": self.job_name,
+      "config_file": self.config_file,
+      "lammps_file": self.lammps_file,
+      "restart_list": f"1-{self.num_restarts}",
+      "compute_properties_commands": self.compute_property_lines
+    }
+  def missing_substitutions(self):
+    missing_trajs = set()
+    for property in self.properties:
+      present_trajs = [int(traj.split(".")[0]) for traj in os.listdir(property)]
+      missing_trajs = missing_trajs | (set(range(1, self.num_restarts + 1)) - set(present_trajs))
+
+    present_energies = [int(file.split("_")[1].split(".")[0]) for file in os.listdir("energies")]
+    missing_trajs = missing_trajs | (set(range(1, self.num_restarts + 1)) - set(present_energies))
+
+    self.missing_trajs = list(missing_trajs)
+    self.missing_trajs.sort()
+
+    with open(self.headers_file, "r") as f:
+      headers = f.read()
+    headers = Template(headers)
+    headers = headers.substitute({
+      "restart_list": "[" + ",".join([str(traj_number) for traj_number in self.missing_trajs]) + "]",
+      "job_name": self.job_name
+    })  
+    self.substitutions = {
+      "headers": headers,
+      "job_name": self.job_name,
+      "config_file": self.config_file,
+      "lammps_file": self.lammps_file,
+      "compute_properties_commands": self.compute_property_lines
+    }
+
+  def generate_slurm_script(self, file):
+    inp_file = impresources.files(slurm_script_templates) / file
+    with inp_file.open("rt") as f:
+        template = f.read()
+    template = Template(template)
+    slurm_script = template.substitute(self.substitutions)
+    self.slurm_file_name = f"{self.job_name}_nve.sh"
+    with open(self.slurm_file_name, "w") as file:
+      file.write(slurm_script)
+  def submit_job(self):
+    self.prepare_substitutions()
+    self.generate_slurm_script("run_nve.sh")
+    os.system(f"sbatch {self.slurm_file_name}")
+    print(f"Energies will be stored in {os.path.join(os.getcwd(), 'energies')}")
+    print(f"Trajectories will be stored in {os.path.join(os.getcwd(), 'trajs')}")
+    for property in self.properties:
+      print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
+  def rerun_analysis_job(self):
+    self.prepare_substitutions()
+    self.generate_slurm_script("rerun_analysis_template.sh")
+    os.system(f"sbatch {self.slurm_file_name}")
+    for property in self.properties:
+      print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
+  def run_missing(self):
+    self.missing_substitutions()
+    self.generate_slurm_script("run_nve.sh")
+    os.system(f"sbatch {self.slurm_file_name}")
+    for property in self.properties:
+      print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
+    
+def main():
+  argparser = argparse.ArgumentParser()
+  argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
+  argparser.add_argument("config_file", type=str, help='path to the config file')
+  args = argparser.parse_args()
+  NVERunner(args.lammps_file, args.config_file).submit_job()
+  
+def rerun_analysis():
+  argparser = argparse.ArgumentParser()
+  argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
+  argparser.add_argument("config_file", type=str, help='path to the config file')
+  args = argparser.parse_args()
+  NVERunner(args.lammps_file, args.config_file).rerun_analysis_job()
+
+def run_missing():
+  argparser = argparse.ArgumentParser()
+  argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
+  argparser.add_argument("config_file", type=str, help='path to the config file')
+  args = argparser.parse_args()
+  NVERunner(args.lammps_file, args.config_file).run_missing()

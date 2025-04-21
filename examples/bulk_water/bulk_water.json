@@ -1,0 +1,11 @@
+{
+  "temperature": 298.15,
+  "total_simulation_steps": 25e3,
+  "dt": 1e-3,
+  "checkpoints_dir": "/home/i007s230/scratch/git_repos/fluct-theory-code/examples/bulk_water/checkpoints",
+  "num_checkpoints": 25,
+  "equilibratation_steps": 1e3,
+  "pdb_file": "/home/i007s230/scratch/git_repos/fluct-theory-code/examples/bulk_water/water.pdb",
+  "job_name": "Bulk_Water_Simulation",
+  "log_dir": "."
+}
