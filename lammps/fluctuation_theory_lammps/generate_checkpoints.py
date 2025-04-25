@@ -45,6 +45,7 @@ class RestartGenerator:
       "lammps_file": self.lammps_file
     }
   def generate_slurm_script(self):
+    self.prepare_substitutions()
     inp_file = impresources.files(slurm_script_templates) / self.slurm_script_template
     with inp_file.open("rt") as f:
         template = f.read()
@@ -57,7 +58,6 @@ class RestartGenerator:
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)
   def submit_job(self):
-    self.prepare_substitutions()
     self.generate_slurm_script()
     job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
     print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{job_id}.out")
