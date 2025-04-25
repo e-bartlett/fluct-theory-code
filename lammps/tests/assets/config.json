@@ -1,0 +1,10 @@
+{
+  "num_restarts": 25,
+  "restarts_dir": "checkpoints",
+  "num_steps": 5000,
+  "num_nve_steps": 40,
+  "dump_frequency": 1,
+  "job_name": "Bulk_Water_Example",
+  "properties": ["msd"],
+  "compute_properties_commands": ["python msd.py"]
+}

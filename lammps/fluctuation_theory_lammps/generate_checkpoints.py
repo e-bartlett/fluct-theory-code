@@ -60,7 +60,6 @@ class RestartGenerator:
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)
   def submit_job(self):
-    self.prepare_substitutions()
     self.generate_slurm_script()
     if not self.hold:
       job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
