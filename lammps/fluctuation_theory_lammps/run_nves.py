@@ -109,7 +109,16 @@ class NVERunner:
       "compute_properties_commands": self.compute_property_lines,
     }
 
-  def generate_slurm_script(self, file):
+  def generate_slurm_script(self, mode):
+    if mode == "all":
+      self.prepare_substitutions()
+      file = "run_nve.sh"
+    elif mode == "run_missing":
+      self.missing_substitutions()
+      file = "run_nve.sh"
+    elif mode == "rerun_analysis":
+      self.prepare_substitutions()
+      file = "rerun_analysis_template.sh"
     inp_file = impresources.files(slurm_script_templates) / file
     with inp_file.open("rt") as f:
         template = f.read()
