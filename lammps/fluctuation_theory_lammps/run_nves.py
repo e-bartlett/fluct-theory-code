@@ -101,7 +101,16 @@ class NVERunner:
       "compute_properties_commands": self.compute_property_lines
     }
 
-  def generate_slurm_script(self, file):
+  def generate_slurm_script(self, mode):
+    if mode == "all":
+      self.prepare_substitutions()
+      file = "run_nve.sh"
+    elif mode == "run_missing":
+      self.missing_substitutions()
+      file = "run_nve.sh"
+    elif mode == "rerun_analysis":
+      self.prepare_substitutions()
+      file = "rerun_analysis_template.sh"
     inp_file = impresources.files(slurm_script_templates) / file
     with inp_file.open("rt") as f:
         template = f.read()
@@ -111,22 +120,19 @@ class NVERunner:
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)
   def submit_job(self):
-    self.prepare_substitutions()
-    self.generate_slurm_script("run_nve.sh")
+    self.generate_slurm_script("all")
     os.system(f"sbatch {self.slurm_file_name}")
     print(f"Energies will be stored in {os.path.join(os.getcwd(), 'energies')}")
     print(f"Trajectories will be stored in {os.path.join(os.getcwd(), 'trajs')}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
   def rerun_analysis_job(self):
-    self.prepare_substitutions()
-    self.generate_slurm_script("rerun_analysis_template.sh")
+    self.generate_slurm_script("rerun_analysis")
     os.system(f"sbatch {self.slurm_file_name}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
   def run_missing(self):
-    self.missing_substitutions()
-    self.generate_slurm_script("run_nve.sh")
+    self.generate_slurm_script("run_missing")
     os.system(f"sbatch {self.slurm_file_name}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
