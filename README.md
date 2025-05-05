@@ -61,6 +61,7 @@ Navigate to the `lammps/examples/bulk_water` directory, where you will find a `c
 A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5ns of simulation time however if your system is larger or colder you may need to run for longer to accuratly sample the energy distribution. A future version of this package will calcualte error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calcualte the error. 
 
 The `num_nve_steps` should be large enough so that you can caluate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 pico second trajectories for each NVE so that is a good starting value.
+
 ---
 
 ### Analysis Code Specification
