@@ -41,10 +41,19 @@ def test_run_nve_generate_script_all(mocker, tmp_path):
     nve_generator.generate_slurm_script("all")
     with open(load_asset("Bulk_Water_Example_nve.sh")) as expected_file, open(os.path.join(tmp_path, "Bulk_Water_Example_nve.sh")) as actual_file:
         assert expected_file.readlines() == actual_file.readlines()
-def test_generate_restart_nve_modified(mocker, tmp_path):
+def test_run_nve(mocker, tmp_path):
     prepare(tmp_path)
     mocker.patch.object(NVERunner, "are_checkpoints_completed", lambda x: True)
     nve_generator = NVERunner("in.nvt", "config.json", 1)
     nve_generator.run_nve()
     matching_files = [(load_asset("in_modified_1.nve"), os.path.join(tmp_path,"nve_lammps_inputs","in_modified_1.nve"))]
+    files_match(matching_files)
+def test_generate_slurm_script_run_missing(mocker, tmp_path):
+    prepare(tmp_path)
+    os.mkdir(os.path.join(tmp_path, "trajs"))
+    open(os.path.join(tmp_path, "trajs", "traj_1.xyz"), "w")
+    mocker.patch.object(NVERunner, "are_checkpoints_completed", lambda x: True)
+    nve_generator = NVERunner("in.nvt", "config.json")
+    nve_generator.generate_slurm_script("run_missing")
+    matching_files = [(load_asset("Bulk_Water_Example_nve_run_missing.sh"), os.path.join(tmp_path, "Bulk_Water_Example_nvt.sh"))]
     files_match(matching_files)
