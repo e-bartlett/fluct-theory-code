@@ -1,0 +1,74 @@
+log logs/log_lammps_nvt.log# SPC/E water box pair_modify tail yes# TIP3P/FB water box with CHARMM urea molecules
+
+units		real	
+atom_style	full
+
+boundary        p p p
+
+pair_style	lj/cut/coul/long 10.5 10.5
+pair_modify     mix arithmetic
+pair_modify 	tail yes
+kspace_style	pppm 1.0e-4
+
+read_data	data.water
+
+bond_style	harmonic
+angle_style	harmonic
+dihedral_style	charmm
+improper_style	harmonic
+
+pair_coeff 	1 1   0.15587   3.17800  # O-O (water)
+pair_coeff 	2 2   0.00000   0.00000  # H-H (water)
+
+pair_coeff 	3 3   0.12000   3.02910	# O-O (urea)
+pair_coeff 	4 4   0.07000   3.56360	# C-C (urea)
+pair_coeff 	5 5   0.20000   3.29630	# N-N (urea)
+pair_coeff 	6 6   0.04600   0.40000	# H-H (urea)
+
+bond_coeff 	1   553.000     1.012         # O-H (water)
+
+bond_coeff      2   650.000     1.230         # O-C (urea)
+bond_coeff      3   430.000     1.360         # C-N (urea)
+bond_coeff      4   480.000     1.000         # N-H (urea)
+
+angle_coeff     1  55.00000 108.15000           # H-O-H (water)
+
+angle_coeff     2  75.00000 122.50000   # O-C-N (urea)
+angle_coeff     3  70.00000 115.00000   # N-C-N (urea)
+angle_coeff     4  50.00000 120.00000   # C-N-H (urea)
+angle_coeff     5  23.00000 120.00000   # H-N-H (urea)
+
+dihedral_coeff  1  1.40000 2 180 0.0           # O-C-N#-H (for both Ns in urea)
+
+improper_coeff  1   80.00000   0.00000          # C-O-N1-N2 or N1-C-H1-H2 or N2-C-H3-H4
+
+neighbor        2.0 bin
+neigh_modify	every 1 delay 0 check yes
+
+velocity	all create 298.15 123456 dist gaussian
+
+group           water type 1 2
+group           urea type  3 4 5 6
+
+compute ww      water   group/group     water   kspace yes
+compute uu      urea    group/group     urea    kspace yes
+compute wu      water   group/group     urea    kspace yes
+
+fix		1 all shake 0.0001 20 0 b 1 2 4 a 1 
+
+thermo_style    custom step time temp etotal ke evdwl ecoul elong ebond eangle edihed eimp pe vol press density c_ww c_uu c_wu
+ 
+thermo          25
+thermo_modify   lost warn
+
+timestep	1.0
+
+fix             2 all nvt temp 298.15 298.15 100.0
+
+# Equilibration
+run             10
+restart 200 checkpoints/checkpoint_*
+reset_timestep 0
+run             40
+
+

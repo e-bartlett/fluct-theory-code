@@ -17,7 +17,7 @@ class RestartGenerator:
     self.num_steps = int(self.config["num_steps"])
     self.job_name = self.config["job_name"]
     self.slurm_script_template = "nvt_template.sh"
-    self.slurm_script_headers = header_file if ((header_file is not None) and os.path.exists(header_file)) else impresources.files(slurm_script_headers) / "nvt_headers.sh"
+    self.slurm_script_headers = self.config["nvt_headers_file"] if "nvt_headers_file" in self.config else impresources.files(slurm_script_headers) / "nvt_headers.sh"
     self.interval = int(self.num_steps/self.num_restarts)
     self.hold = hold
     os.makedirs(self.restart_dir, exist_ok=True)
@@ -37,9 +37,12 @@ class RestartGenerator:
           break
         else:
           out_file.write(line)
-      out_file.write(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}\n")
-      out_file.write("reset_timestep 0\n")
-      out_file.write(f"run {self.num_steps}\n")
+          if "run" in line:
+            equilibration_ran = True
+        else:
+          out_file.write(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}\n")
+          out_file.write("reset_timestep 0\n")
+          out_file.write(f"run {self.num_steps}\n")
   def prepare_substitutions(self):
     self.substitutions = {
       "config_file": self.config_file,

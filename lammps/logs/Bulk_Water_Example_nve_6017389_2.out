@@ -1,0 +1,30 @@
+Time is Tue May 6 05:26:26 PM CDT 2025
+Directory is /home/i007s230/work/git_repos/fluct-theory-code/lammps
+/var/spool/slurmd/job6017392/slurm_script: line 15: activate: No such file or directory
+/var/spool/slurmd/job6017392/slurm_script: line 16: conda: command not found
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/kuhpc/work/thompson/i007s230/git_repos/fluct-theory-code/lammps/fluctuation_theory_lammps/run_nves.py", line 13, in __init__
+    self.config = json.load(open(config_file, "r"))
+                            ^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'config.json'
+
+Lmod is automatically replacing "compiler/gcc/11.5" with "compiler/intel/25".
+
+
+Lmod is automatically replacing "openmpi/5.0" with "intel-mpi/25".
+
+slurmstepd: error: *** STEP 6017392.0 ON r15r22n01 CANCELLED AT 2025-05-06T17:27:23 ***
+slurmstepd: error: *** JOB 6017392 ON r15r22n01 CANCELLED AT 2025-05-06T17:27:23 ***
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   RANK 0 PID 1040146 RUNNING AT r15r22n01
+=   KILLED BY SIGNAL: 15 (Terminated)
+===================================================================================
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   RANK 1 PID 1040148 RUNNING AT r15r22n01
+=   KILLED BY SIGNAL: 15 (Terminated)
+===================================================================================
