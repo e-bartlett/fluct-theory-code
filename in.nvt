@@ -1,0 +1,73 @@
+log logs/log_lammps_nvt.log# LAMMPS Molecular Dynamics Simulation - H2O Confined in Silica Pore - DDEC
+
+units          real
+atom_style     full
+
+boundary       p p p
+
+pair_style     lj/cut/coul/long 7.16 7.16
+
+pair_modify    mix arithmetic
+pair_modify    tail yes
+kspace_style   pppm 1.0e-4
+
+bond_style     harmonic
+angle_style    harmonic
+dihedral_style opls
+improper_style none
+
+read_data      data.lammps
+
+pair_coeff	1	1	0.00010	2.70000 # SI-SI (surface)
+pair_coeff	2	2	0.18520	3.30000 # OX-OX 
+pair_coeff	3	3	0.00000	0.00000 # HX-HX 
+pair_coeff	4	4	0.46680	2.70000 # O-O  
+pair_coeff      5       5       0.15535 3.16600 # OW-OW
+pair_coeff      6       6       0.00000 0.00000 # HW-HW
+
+pair_coeff      1       5       0.04791 3.57104 # SI-OW
+pair_coeff      2       5       0.01196 4.04354 # O(s)-OW
+pair_coeff      4       5       0.23018 3.10634 # O(b)-OW
+
+bond_coeff	1 312.3295  1.66300    # Si-O    (surface) (SHAKE)
+bond_coeff      2 553.0000  0.95000    # O-H               (SHAKE)
+bond_coeff      3 553.0000  1.00000    # OW-HW   (water)
+
+angle_coeff	1 24.49933  118.500    # SI-O-H    (surface)
+angle_coeff     2 55.00000  109.470    # HW-OW-HW  (water)
+#angle_coeff	2 38.15567  118.000    # O-SI-O
+
+#dihedral_coeff  1 0.000   0.000 0.000 0.000 # H-O-SI-O     (surface)
+
+special_bonds   lj/coul 0.0 0.0 0.5
+
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+
+group  frame     type      1 4
+group  silanols  type      2 3
+group  mobile    type      2 3 5 6
+group  water   	 type      5 6 
+group  rigid     id        121 119 116 125 114
+
+velocity  mobile create 298.15 432567 dist gaussian
+
+fix     1 mobile shake .0001 20 0 b 1 2 3 a 2
+fix     2 rigid  setforce 0.0 0.0 0.0
+
+run_style      verlet
+
+thermo_style   custom step cpu temp pe ke press vol density lx ly lz
+thermo         100
+thermo_modify  lost error
+
+timestep       0.001
+fix            3 all nvt temp 298.15 298.15 100.0
+run	       100000
+timestep       0.01
+run	       100000
+timestep       0.1
+run	       100000
+
+run 4000000
+

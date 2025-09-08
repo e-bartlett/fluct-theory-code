@@ -1,0 +1,10 @@
+{
+  "num_restarts": 500,
+  "restarts_dir": "checkpoints",
+  "num_steps": 4000000,
+  "num_nve_steps": 50000,
+  "dump_frequency": 50,
+  "job_name": "cristo",
+  "properties": ["msd"],
+  "compute_properties_commands": ["./msd_1"]
+}
