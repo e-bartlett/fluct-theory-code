@@ -26,14 +26,12 @@ class RestartGenerator:
     with open(self.lammps_file, "r") as lammps_file, open("in_modified.nvt", "w") as out_file:
       out_file.write('log logs/log_lammps_nvt.log\n')
       lammps_lines = lammps_file.readlines()
-      equilibration_ran = False
       # copy everthing before the last run line and then add the restarts
       for i, line in enumerate(lammps_lines):
         if i == last_run_line:
           break
         else:
           out_file.write(line)
-
       out_file.write(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}\n")
       out_file.write("reset_timestep 0\n")
       out_file.write(f"run {self.num_steps}\n")
