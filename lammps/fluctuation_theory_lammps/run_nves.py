@@ -6,6 +6,7 @@ from pathlib import Path
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
 from fluctuation_theory_lammps import slurm_script_headers
+import re
 class NVERunner:
   def __init__(self, lammps_file, config_file, task_id = None):
     self.lammps_file = lammps_file
@@ -42,20 +43,24 @@ class NVERunner:
       out_file.write(f'log {os.path.join("logs", f"lammps_log_{self.task_id}")}\n')
       restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.task_id * self.restart_interval}\n")
       lammps_lines = lammps_file.readlines()
-      commands_to_skip = ["read_data", "velocity", "fix"]
+      commands_to_skip = ["read_data", "velocity", "thermo_style"]
+      num_fixes = 0
       for line in lammps_lines:
-        if line.startswith("fix") and "shake" in line:
+        if line.startswith("fix") and "nvt" in line:
+          break
+        elif line.startswith("fix"):
+          num_fixes += 1
           out_file.write(line)
         elif line.startswith("read_data"):
           out_file.write(f'read_restart {restart_path}')
         elif line.startswith(tuple(commands_to_skip)):
           continue
-        elif line.startswith("run"):
+        elif len(re.findall(r"run\s+\d+", line)) > 0:
           break
         else:
           out_file.write(line)
     # add nve modifications
-      out_file.write("fix 2 all nve\n")
+      out_file.write(f"fix {num_fixes+1} all nve\n")
       out_file.write("thermo_style yaml\n")
       out_file.write("thermo_modify lost warn\n")
       out_file.write(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}\n')

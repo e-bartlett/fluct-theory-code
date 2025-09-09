@@ -22,19 +22,19 @@ class RestartGenerator:
     os.makedirs(self.restart_dir, exist_ok=True)
     os.chdir(Path(self.lammps_file).parent)
   def generate(self):
+    last_run_line = self.find_last_line_of_occurrence(self.lammps_file, "run")
     with open(self.lammps_file, "r") as lammps_file, open("in_modified.nvt", "w") as out_file:
-      out_file.write('log logs/log_lammps_nvt.log')
+      out_file.write('log logs/log_lammps_nvt.log\n')
       lammps_lines = lammps_file.readlines()
-      equilibration_ran = False
-      for line in lammps_lines:
-        if "run" not in line or equilibration_ran is False:
-          out_file.write(line)
-          if "run" in line:
-            equilibration_ran = True
+      # copy everthing before the last run line and then add the restarts
+      for i, line in enumerate(lammps_lines):
+        if i == last_run_line:
+          break
         else:
-          out_file.write(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}\n")
-          out_file.write("reset_timestep 0\n")
-          out_file.write(f"run {self.num_steps}\n")
+          out_file.write(line)
+      out_file.write(f"restart {self.interval} {os.path.join(self.restart_dir, 'checkpoint_*')}\n")
+      out_file.write("reset_timestep 0\n")
+      out_file.write(f"run {self.num_steps}\n")
   def prepare_substitutions(self):
     with open(self.slurm_script_headers, "r") as f:
       headers = f.read()
@@ -62,7 +62,14 @@ class RestartGenerator:
     job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
     print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{job_id}.out")
     print(f"The resarts are being generated in {os.path.join(os.getcwd(), self.restart_dir)}")
-
+  def find_last_line_of_occurrence(self, file, string):
+    with open(file, "r") as f:
+      lines = f.readlines()
+    last_occurrence = 0
+    for i, line in enumerate(lines):
+      if string in line:
+        last_occurrence = i
+    return last_occurrence
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
