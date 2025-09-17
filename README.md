@@ -26,9 +26,9 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    conda create --name fluc_theory_lammps python=3.12
    conda activate fluc_theory_lammps
    ```
-3. Confiugre the package to your cluster.
+3. Configure the package to your cluster:
      Go to the fluct-theory-code/lammps/fluctuation_theory_lammps/slurm_script_headers directory and modify each slurm script header so it matches what you use for the headers when you submit jobs to your cluster.
-3. Install `pip` and the package:
+4. Install `pip` and the package:
 
    ```bash
    conda install pip
@@ -53,14 +53,14 @@ Navigate to the `lammps/examples/bulk_water` directory, where you will find a `c
    This configuration file must contain the following fields:
    - **`num_restarts`**: Number of NVEs to run.
    - **`job_name`**: Unique name for the job (no spaces or slashes).
-   - **`num_steps`**:Number of steps for the NVT Run
-   - **`num_nve_steps`**: Number of steps in each NVE Run,
+   - **`num_steps`**: Number of steps for the NVT run.
+   - **`num_nve_steps`**: Number of steps in each NVE run.
    - **`properties`**: List of property names to compute.
    - **`compute_properties_commands`**: List of analysis commands (e.g., `["python script1.py", "bash script2.sh"]`).
 
-A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5ns of simulation time however if your system is larger or colder you may need to run for longer to accuratly sample the energy distribution. A future version of this package will calcualte error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calcualte the error. 
+A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5 ns of simulation time. However, if your system is larger or colder you may need to run for longer to accurately sample the energy distribution. A future version of this package will calculate error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calculate the error. 
 
-The `num_nve_steps` should be large enough so that you can caluate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 pico second trajectories for each NVE so that is a good starting value.
+The `num_nve_steps` should be large enough so that you can calculate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 picosecond trajectories for each NVE.
 
 ---
 
@@ -117,7 +117,7 @@ See the [python example](lammps/examples/bulk_water/msd.py) or the [fortran exam
    getLammpsrestarts in.nvt your_config_file
    ```
 
-   This will generate a lammps input file `in_modified.nvt` that generates simulation checkpoints based on the specified configuration. In the `checkpoints/` dir. Then a slurm script is submited that runs the lammps job.
+   This will generate a lammps input file `in_modified.nvt` that generates simulation checkpoints based on the specified configuration in the `checkpoints/` dir. Then a slurm script is submitted that runs the LAMMPS job.
 
 ---
 
