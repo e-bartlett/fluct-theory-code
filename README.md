@@ -1,6 +1,38 @@
 # Fluctuation Theory Code (LAMMPS)
 
-## Installation Instructions
+This repository provides an implementation of Fluctuation Theory for Dynamics (FTD) for use with the LAMMPS molecular dynamics simulator.
+
+FTD is a method for calculating activation energies from single-temperaure simulations, by computing the analytical temperature derivative of canonical ensemble averages that determine rate constants or timescales. 
+
+Practically, the method works by:
+
+1. Running a canonical (_NVT_) simulation.
+
+2. Sampling microcanonical (_NVE_) trajectories from it.
+
+3. Using these NVE trajectories to compute the relevant dynamics.
+
+4. Evaluating the temperature derivative of the timescale of interest, which relates to the activation energy.
+
+This package automates the entire workflow, designed to work with LAMMPS, enabling calculation of the temperature derivative of a user-defined rate constant or timescale directly from a single-temperature simulation.
+
+(Add features section, including group-group interactions or energetic decompositions)
+
+## Documentation
+
+A quick-start guide is provided below. For more details, please read the documentation (link) and the references.
+
+## References
+
+1. O. O. Mesele and W. H. Thompson, “Removing the barrier to the calculation of activation energies,” J. Chem. Phys. **145**, 134107 (2016) [https://doi.org/10.1063/1.4964284].
+
+2. Z. A. Piskulich, O. O. Mesele, and W. H. Thompson, "Removing the barrier to the calculation of activation energies: Diffusion coefficients and reorientation times in liquid water." J. Chem. Phys. **147**, 134103 (2017) [https://doi.org/10.1063/1.4997723]
+
+3. Z. A. Piskulich, O. O. Mesele, and W. H. Thompson, "Activation Energies and Beyond," J. Phys. Chem. A **123**, 7185-7194 (2019) [https://doi.org/10.1021/acs.jpca.9b03967]
+
+---
+
+## Installation 
 
 Before you begin, ensure that **LAMMPS** is installed on your cluster.
 
@@ -20,14 +52,16 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    cd lammps
    ```
 
-2. Create and activate a dedicated Conda environment named `fluc_theory_lammps`:
+2. Create and activate a dedicated Conda environment:
 
    ```bash
    conda create --name fluc_theory_lammps python=3.12
    conda activate fluc_theory_lammps
    ```
+   
 3. Configure the package to your cluster:
-     Go to the fluct-theory-code/lammps/fluctuation_theory_lammps/slurm_script_headers directory and modify each slurm script header so it matches what you use for the headers when you submit jobs to your cluster.
+     Navigate to `fluct-theory-code/lammps/fluctuation_theory_lammps/slurm_script_headers` and update the SLURM script headers so they match the requirements of your cluster.
+   
 4. Install `pip` and the package:
 
    ```bash
@@ -36,6 +70,8 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    ```
 
 ---
+
+## Input files
 
 ## Usage
 
