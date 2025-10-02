@@ -73,7 +73,13 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
 
 ## Input files
 
+Information about the config file, LAMMPS input file and data file, and analysis code.
+
 ## Usage
+
+Information about working directory and step-by-step workflow.
+
+---
 
 Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, follow these instructions:
 
