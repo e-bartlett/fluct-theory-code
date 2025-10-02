@@ -52,7 +52,7 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    cd lammps
    ```
 
-2. Create and activate a dedicated Conda environment:
+2. Create and activate a dedicated Conda environment: * has to be named fluc_theory_lammps
 
    ```bash
    conda create --name fluc_theory_lammps python=3.12
@@ -68,6 +68,7 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    conda install pip
    pip install .
    ```
+*note reinstall with pip
 
 ---
 
