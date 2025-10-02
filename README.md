@@ -73,7 +73,11 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
 
 ## Input files
 
-Information about the config file, LAMMPS input file and data file, and analysis code.
+To use this package, you will need a configuration file (`config.json`), LAMMPS input files (`in.nvt` and `in.nve`), a LAMMPS data file for your system, and the analysis scripts corresponding to each property you wish to compute. Examples 
+
+#### `config.json`
+
+
 
 ## Usage
 
