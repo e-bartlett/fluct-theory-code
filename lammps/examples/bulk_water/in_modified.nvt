@@ -1,4 +1,5 @@
-log logs/log_lammps_nvt.log# SPC/E water box pair_modify tail yes
+log logs/log_lammps_nvt.log
+# SPC/E water box pair_modify tail yes
 
 units		real	
 atom_style	full
@@ -43,4 +44,3 @@ dump_modify     traj element O H
 restart 200 checkpoints/checkpoint_*
 reset_timestep 0
 run 5000
-
