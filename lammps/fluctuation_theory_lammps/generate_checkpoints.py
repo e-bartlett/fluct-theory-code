@@ -8,7 +8,7 @@ from fluctuation_theory_lammps import slurm_script_templates
 from fluctuation_theory_lammps import slurm_script_headers
 
 class RestartGenerator:
-  def __init__(self, lammps_file, config_file):
+  def __init__(self, lammps_file, config_file, header_file = None, hold = False):
     self.lammps_file = lammps_file
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
@@ -17,8 +17,9 @@ class RestartGenerator:
     self.num_steps = int(self.config["num_steps"])
     self.job_name = self.config["job_name"]
     self.slurm_script_template = "nvt_template.sh"
-    self.slurm_script_headers = self.config["nvt_headers_file"] if "nvt_headers_file" in self.config else impresources.files(slurm_script_headers) / "nvt_headers.sh"
+    self.slurm_script_headers = header_file if ((header_file is not None) and os.path.exists(header_file)) else impresources.files(slurm_script_headers) / "nvt_headers.sh"
     self.interval = int(self.num_steps/self.num_restarts)
+    self.hold = hold
     os.makedirs(self.restart_dir, exist_ok=True)
     os.chdir(Path(self.lammps_file).parent)
   def generate(self):
@@ -59,9 +60,13 @@ class RestartGenerator:
   def submit_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script()
-    job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
-    print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{job_id}.out")
-    print(f"The resarts are being generated in {os.path.join(os.getcwd(), self.restart_dir)}")
+    
+    if not self.hold:
+      job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
+      print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{job_id}.out")
+      print(f"The resarts are being generated in {os.path.join(os.getcwd(), self.restart_dir)}")
+    else:
+      print(f"The NVT job slurm script is generated at {self.slurm_file_name}")
   def find_last_line_of_occurrence(self, file, string):
     with open(file, "r") as f:
       lines = f.readlines()
@@ -74,7 +79,9 @@ def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
   argparser.add_argument("config_file", type=str, help='path to the config file')
+  argparser.add_argument("--header_file", type=str, help='path to the header file', default=None)
+  argparser.add_argument("--hold", action="store_true", default=False)
   args = argparser.parse_args()
-  RestartGenerator(args.lammps_file, args.config_file).submit_job()
+  RestartGenerator(args.lammps_file, args.config_file, args.header_file, args.hold).submit_job()
   
       

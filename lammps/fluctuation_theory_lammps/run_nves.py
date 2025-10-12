@@ -8,7 +8,7 @@ from fluctuation_theory_lammps import slurm_script_templates
 from fluctuation_theory_lammps import slurm_script_headers
 import re
 class NVERunner:
-  def __init__(self, lammps_file, config_file, task_id = None):
+  def __init__(self, lammps_file, config_file, task_id = None, header_file = None, hold = False):
     self.lammps_file = lammps_file
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
@@ -21,7 +21,8 @@ class NVERunner:
     self.task_id = task_id
     self.properties = self.config["properties"]
     self.compute_properties_commands = self.config["compute_properties_commands"]
-    self.headers_file = self.config["nve_headers_file"] if "nve_headers_file" in self.config else impresources.files(slurm_script_headers) / "nve_headers.sh"
+    self.headers_file = header_file if ((header_file is not None) and os.path.exists(header_file)) else impresources.files(slurm_script_headers) / "nve_headers.sh"
+    self.hold = hold
     os.makedirs("trajs", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     os.makedirs("energies", exist_ok=True)
@@ -118,7 +119,7 @@ class NVERunner:
   def submit_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script("run_nve.sh")
-    os.system(f"sbatch {self.slurm_file_name}")
+    os.system(f"sbatch {self.slurm_file_name}") if not self.hold else print(f"The NVE job slurm script is generated at {self.slurm_file_name}")
     print(f"Energies will be stored in {os.path.join(os.getcwd(), 'energies')}")
     print(f"Trajectories will be stored in {os.path.join(os.getcwd(), 'trajs')}")
     for property in self.properties:
@@ -126,13 +127,13 @@ class NVERunner:
   def rerun_analysis_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script("rerun_analysis_template.sh")
-    os.system(f"sbatch {self.slurm_file_name}")
+    os.system(f"sbatch {self.slurm_file_name}") if not self.hold else print(f"The NVE job slurm script is generated at {self.slurm_file_name}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
   def run_missing(self):
     self.missing_substitutions()
     self.generate_slurm_script("run_nve.sh")
-    os.system(f"sbatch {self.slurm_file_name}")
+    os.system(f"sbatch {self.slurm_file_name}") if not self.hold else print(f"The NVE job slurm script is generated at {self.slurm_file_name}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
     
@@ -140,19 +141,25 @@ def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
   argparser.add_argument("config_file", type=str, help='path to the config file')
+  argparser.add_argument("--header_file", type=str, help='path to the header file', default=None)
+  argparser.add_argument("--hold", action="store_true", default=False)
   args = argparser.parse_args()
-  NVERunner(args.lammps_file, args.config_file).submit_job()
+  NVERunner(args.lammps_file, args.config_file, task_id=None, header_file=args.header_file, hold=args.hold).submit_job()
   
 def rerun_analysis():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
   argparser.add_argument("config_file", type=str, help='path to the config file')
+  argparser.add_argument("--header_file", type=str, help='path to the header file', default=None)
+  argparser.add_argument("--hold", action="store_true", default=False)
   args = argparser.parse_args()
-  NVERunner(args.lammps_file, args.config_file).rerun_analysis_job()
+  NVERunner(args.lammps_file, args.config_file, task_id=None, header_file=args.header_file, hold=args.hold).rerun_analysis_job()
 
 def run_missing():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
   argparser.add_argument("config_file", type=str, help='path to the config file')
+  argparser.add_argument("--header_file", type=str, help='path to the header file', default=None)
+  argparser.add_argument("--hold", action="store_true", default=False)
   args = argparser.parse_args()
-  NVERunner(args.lammps_file, args.config_file).run_missing()
+  NVERunner(args.lammps_file, args.config_file, task_id=None, header_file=args.header_file, hold=args.hold).run_missing()
