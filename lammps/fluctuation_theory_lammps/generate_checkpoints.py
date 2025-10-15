@@ -20,7 +20,12 @@ class RestartGenerator:
     self.slurm_script_headers = header_file if ((header_file is not None) and os.path.exists(header_file)) else impresources.files(slurm_script_headers) / "nvt_headers.sh"
     self.interval = int(self.num_steps/self.num_restarts)
     self.hold = hold
-    os.makedirs(self.restart_dir, exist_ok=True)
+    try: 
+      os.makedirs(self.restart_dir, exist_ok=False)
+    except FileExistsError:
+      print(f"Restart directory {self.restart_dir} already exists. If you have already all of your checkpoints are already generated you can move on to the NVE steps.")
+      print(f"If you want to regenerate the checkpoints, delete the {self.restart_dir} directory and try again")
+      raise FileExistsError
     os.chdir(Path(self.lammps_file).parent)
   def generate(self):
     last_run_line = self.find_last_line_of_occurrence(self.lammps_file, "run")
