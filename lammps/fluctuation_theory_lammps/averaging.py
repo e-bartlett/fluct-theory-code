@@ -17,7 +17,7 @@ class Averager:
     self.config = json.load(open(config_file, "r"))
     self.num_restarts = self.config["num_restarts"]
     self.slurm_script_template = "nvt_template.sh"
-    self.properties = self.config["properties"]
+    self.properties = [f"{prop}_outputs" for prop in self.config["properties"]]
     self.job_name = f"{self.config['job_name']}_averaging"
     self.calc_act = calc_act
     self.clean = clean

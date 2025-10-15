@@ -19,7 +19,7 @@ class NVERunner:
     self.restart_interval = int(self.config["num_steps"] // self.config["num_restarts"])
     self.dump_frequency = int(self.config["dump_frequency"])
     self.task_id = task_id
-    self.properties = self.config["properties"]
+    self.properties = [f"{prop}_outputs" for prop in self.config["properties"]]
     self.compute_properties_commands = self.config["compute_properties_commands"]
     self.headers_file = header_file if ((header_file is not None) and os.path.exists(header_file)) else impresources.files(slurm_script_headers) / "nve_headers.sh"
     self.hold = hold
