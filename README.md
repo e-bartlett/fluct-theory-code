@@ -72,7 +72,7 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
 
 ## Input files
 
-To use this package, you will need a configuration file (`config.json`), LAMMPS input files (`in.nvt` and `in.nve`), a LAMMPS data file for your system, and the analysis scripts corresponding to each property you wish to compute. Examples 
+To use this package, prepare a configuration file (`config.json`), a LAMMPS input file (`in.nvt`), a LAMMPS data file for your system, and the analysis scripts for the properties you want to compute. Example files are available in `fluct-theory-code/lammps/examples/bulk_water/`, where the LAMMPS data file is named `data.water` and two analysis scripts for computing the mean-squared displacement are `msd.f90` and `msd.py`.
 
 #### `config.json`
 
