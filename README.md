@@ -204,6 +204,9 @@ your_project_name/
 ## Other Helpful Commands
 - **`rerun_analysis`**: Runs the analysis code from the NVE step but does not rerun the NVEs.
 - **`run_missing`**: Finds all of energy files and trajectories that are missing and only runs those NVEs.
+- **`--hold`**: All commands accept the hold flag which generates the slurm script but doesn't submit it
+- **`--headers [path to header file]`**: use difference headers than the ones you configured the project with
+- **`debug_analyis`**: runs 1 short nve and your analsyis code on the nve. Useful for making sure your analysis code in in the correct format
 ---
 
 
