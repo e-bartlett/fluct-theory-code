@@ -12,16 +12,18 @@ import random
 
 
 class Averager:
-  def __init__(self, config_file, calc_act = False, clean = False, compress = False):
+  def __init__(self, config_file, calc_act = False, clean = False, compress = False, hold = False, header_file = None):
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
     self.num_restarts = self.config["num_restarts"]
     self.slurm_script_template = "nvt_template.sh"
-    self.properties = self.config["properties"]
+    self.properties = [f"{prop}_outputs" for prop in self.config["properties"]]
     self.job_name = f"{self.config['job_name']}_averaging"
     self.calc_act = calc_act
     self.clean = clean
     self.compress = compress
+    self.headers_file = header_file if ((header_file is not None) and os.path.exists(header_file)) else impresources.files(slurm_script_headers) / "average_headers.sh"
+    self.hold = hold
     if self.calc_act:
       os.makedirs("activation_energies", exist_ok=True)
     os.makedirs("property_derivatives", exist_ok=True)
@@ -97,8 +99,7 @@ class Averager:
         if not os.path.exists(f"{property}/{i}.dat"):
           raise FileNotFoundError(f"Property file {property}/{i}.dat does not exist. Check that logs from the nve step to make sure the property was computed.")
   def prepare_substitutions(self):
-    headers_file = impresources.files(slurm_script_headers) / "average_headers.sh"
-    with open(headers_file, "r") as f:
+    with open(self.headers_file, "r") as f:
       headers = f.read()
     headers = Template(headers)
     headers = headers.substitute({"job_name": self.job_name})  
@@ -123,15 +124,17 @@ Averager("{self.config_file}", {self.calc_act}, {self.clean}, {self.compress}).g
     self.check_for_property_files()
     self.prepare_substitutions()
     self.generate_slurm_script()
-    os.system(f"sbatch {self.slurm_file_name}")
+    os.system(f"sbatch {self.slurm_file_name}") if not self.hold else print(f"The NVE job slurm script is generated at {self.slurm_file_name}")
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument("config_file", type=str, help='path to the config file')
   argparser.add_argument("--calc_act", action="store_true", default=False)
   argparser.add_argument("--clean", action="store_true", default=False)
   argparser.add_argument("--compress", action="store_true", default=False)
+  argparser.add_argument("--hold", action="store_true", default=False)
+  argparser.add_argument("--header_file", type=int, default=None)
   args = argparser.parse_args()
-  Averager(args.config_file, args.calc_act, args.clean, args.compress).submit_job()
+  Averager(args.config_file, args.calc_act, args.clean, args.compress, args.hold, args.header_file).submit_job()
   
       
 if __name__ == "__main__":
