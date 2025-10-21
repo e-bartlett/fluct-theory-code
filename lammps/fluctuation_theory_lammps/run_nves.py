@@ -8,13 +8,14 @@ from fluctuation_theory_lammps import slurm_script_templates
 from fluctuation_theory_lammps import slurm_script_headers
 import re
 class NVERunner:
-  def __init__(self, lammps_file, config_file, task_id = None, header_file = None, hold = False):
+  def __init__(self, lammps_file, config_file, task_id = None, header_file = None, hold = False, debug = False):
+    self.debug = False
     self.lammps_file = lammps_file
     self.config_file = config_file
     self.config = json.load(open(config_file, "r"))
-    self.num_restarts = int(self.config["num_restarts"])
+    self.num_restarts = int(self.config["num_restarts"]) if not debug else 1
     self.restart_dir = self.config["restarts_dir"]
-    self.num_nve_steps = int(self.config["num_nve_steps"])
+    self.num_nve_steps = int(self.config["num_nve_steps"]) if not debug else 20
     self.job_name = self.config["job_name"]
     self.restart_interval = int(self.config["num_steps"] // self.config["num_restarts"])
     self.dump_frequency = int(self.config["dump_frequency"])
@@ -31,7 +32,7 @@ class NVERunner:
     self.compute_property_lines = "\n".join(
       [command + r" trajs/traj_${SLURM_ARRAY_TASK_ID}.xyz config.json " + property + r"/${SLURM_ARRAY_TASK_ID}.dat"  
       for command, property in zip(self.compute_properties_commands, self.properties)])
-    if not self.are_checkpoints_completed():
+    if not self.are_checkpoints_completed() and not debug:
       print("Not all checkpoints have been completed. Make sure that the getLammpsrestarts command has finished before running this command")
       raise Exception("Not all checkpoints have been completed. Make sure that the getLammpsrestarts command has finished before running this command")
   
@@ -78,7 +79,8 @@ class NVERunner:
       "config_file": self.config_file,
       "lammps_file": self.lammps_file,
       "restart_list": f"1-{self.num_restarts}",
-      "compute_properties_commands": self.compute_property_lines
+      "compute_properties_commands": self.compute_property_lines,
+      "debug": self.debug
     }
   def missing_substitutions(self):
     missing_trajs = set()
@@ -104,7 +106,7 @@ class NVERunner:
       "job_name": self.job_name,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file,
-      "compute_properties_commands": self.compute_property_lines
+      "compute_properties_commands": self.compute_property_lines,
     }
 
   def generate_slurm_script(self, file):
@@ -136,7 +138,14 @@ class NVERunner:
     os.system(f"sbatch {self.slurm_file_name}") if not self.hold else print(f"The NVE job slurm script is generated at {self.slurm_file_name}")
     for property in self.properties:
       print(f"Property {property} will be stored in {os.path.join(os.getcwd(), property)}")
-    
+  def debug_analysis(self):
+    # just run 1 short job to test if the analysis code is working 
+    # the nve length must be set in the instance of this class that is launched from the slurm script
+    self.num_restarts = 1
+    self.debug = True
+    self.prepare_substitutions()
+    self.generate_slurm_script("run_nve.sh")
+    os.system(f"sbatch {self.slurm_file_name}") if not self.hold else print(f"The NVE job slurm script is generated at {self.slurm_file_name}")
 def main():
   argparser = argparse.ArgumentParser()
   argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
@@ -163,3 +172,12 @@ def run_missing():
   argparser.add_argument("--hold", action="store_true", default=False)
   args = argparser.parse_args()
   NVERunner(args.lammps_file, args.config_file, task_id=None, header_file=args.header_file, hold=args.hold).run_missing()
+
+def debug_analysis():
+  argparser = argparse.ArgumentParser()
+  argparser.add_argument('lammps_file', type=str, help='path to the lammps file')
+  argparser.add_argument("config_file", type=str, help='path to the config file')
+  argparser.add_argument("--header_file", type=str, help='path to the header file', default=None)
+  argparser.add_argument("--hold", action="store_true", default=False)
+  args = argparser.parse_args()
+  NVERunner(args.lammps_file, args.config_file, task_id=None, header_file=args.header_file, hold=args.hold).debug_analysis()
