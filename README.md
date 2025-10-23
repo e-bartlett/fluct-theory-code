@@ -52,8 +52,7 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    cd lammps
    ```
 
-2. Create and activate a dedicated Conda environment: *Figure out if it has to be named something
-
+2. Create and activate a dedicated Conda environment:
    ```bash
    conda create --name fluc_theory_lammps python=3.12
    conda activate fluc_theory_lammps
@@ -76,6 +75,28 @@ To use this package, prepare a configuration file (`config.json`), a LAMMPS inpu
 
 #### `config.json`
 
+The `config.json` file defines user-controlled settings for running simulations and analyses.
+
+- **`job_name`** *(str)* — The name of the job. This identifier will appear in output files and directories generated during the run. **This field must not contain spaces or slashes.**
+
+- **`num_steps`** *(int)* — The total number of NVT steps to perform. The simulation timestep and step frequency should be defined in the LAMMPS input file.
+
+- **`num_restarts`** *(int)* — The number of restart files to generate from the NVT simulation. The restart frequency is determined as `num_steps / num_restarts`.
+
+- **`restarts_dir`** *(str)* — The path to the directory where restart files will be written.
+
+- **`num_nve_steps`** *(int)* — The total number of NVE steps to run after the NVT phase.
+
+- **`dump_frequency`** *(int)* — The frequency (in timesteps) at which atomic positions and energetic data are written during the NVE simulation.
+
+- **`properties`** *(list of str)* — A tag or list of tags identifying the physical properties for which temperature derivatives will be computed. Multiple properties can be specified as a comma-separated list, and each must correspond to a matching entry in `compute_properties_commands`. 
+
+- **`compute_properties_commands`** *(list of str)* — The command(s) used to execute user-defined analysis scripts or programs. Multiple commands can be specified as a comma-separated list, and each must correspond to a matching entry in `properties`. 
+Examples include:
+  - `"python msd.py"`
+  - `"./msd.f90"`
+
+These parameters allow flexible control of the simulation workflow, data output, and property analysis routines.
 
 
 ## Usage
