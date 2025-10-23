@@ -81,7 +81,7 @@ The `config.json` file defines user-controlled settings for running simulations 
 
 - **`job_name`** *(str)* — The name of the job. This identifier will appear in output files and directories generated during the run. **This field must not contain spaces or slashes.**
 
-- **`num_steps`** *(int)* — The total number of NVT steps to perform. The simulation timestep and step frequency should be defined in the LAMMPS input file.
+- **`num_steps`** *(int)* — The total number of NVT steps to perform. The simulation timestep should be defined in the LAMMPS input file.
 
 - **`num_restarts`** *(int)* — The number of restart files to generate from the NVT simulation. The restart frequency is determined as `num_steps / num_restarts`.
 
