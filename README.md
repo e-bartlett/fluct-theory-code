@@ -96,37 +96,17 @@ Examples include:
   - `"python msd.py"`
   - `"./msd.f90"`
 
-These parameters allow flexible control of the simulation workflow, data output, and property analysis routines.
+#### `in.nvt`
+
+Your LAMMPS input file should be named `in.nvt`. It must contain all commands necessary to properly initialize your system, including any equilibration steps. 
+
+#### Analysis codes
+
+Your analysis codes must be 
 
 
-## Usage
 
-Information about working directory and step-by-step workflow.
 
----
-
-Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, follow these instructions:
-
-1. **LAMMPS Input Files**:  
-   Your LAMMPS input file should be named `in.nvt`, and it must include **two run commands**:
-   - One for equilibration.
-   - One for the actual NVT simulation.
-
-2. **Analysis Codes**:  
-   Provide analysis scripts for each property you want to compute (see specifications below).
-
-3. **`config.json` File**:  
-   This configuration file must contain the following fields:
-   - **`num_restarts`**: Number of NVEs to run.
-   - **`job_name`**: Unique name for the job (no spaces or slashes).
-   - **`num_steps`**: Number of steps for the NVT run.
-   - **`num_nve_steps`**: Number of steps in each NVE run.
-   - **`properties`**: List of property names to compute.
-   - **`compute_properties_commands`**: List of analysis commands (e.g., `["python script1.py", "bash script2.sh"]`).
-
-A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5 ns of simulation time. However, if your system is larger or colder you may need to run for longer to accurately sample the energy distribution. A future version of this package will calculate error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calculate the error. 
-
-The `num_nve_steps` should be large enough so that you can calculate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 picosecond trajectories for each NVE.
 
 ---
 
@@ -272,7 +252,8 @@ your_project_name/
 - **`run_missing`**: Finds all of energy files and trajectories that are missing and only runs those NVEs.
 ---
 
-
+#include notes in a separate section about how to set parameters
+A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5 ns of simulation time. However, if your system is larger or colder you may need to run for longer to accurately sample the energy distribution. A future version of this package will calculate error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calculate the error. The `num_nve_steps` should be large enough so that you can calculate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 picosecond trajectories for each NVE.
 
 
 
