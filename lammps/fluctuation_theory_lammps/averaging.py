@@ -135,7 +135,7 @@ def main():
   argparser.add_argument("--clean", action="store_true", default=False)
   argparser.add_argument("--compress", action="store_true", default=False)
   argparser.add_argument("--hold", action="store_true", default=False)
-  argparser.add_argument("--header_file", type=int, default=None)
+  argparser.add_argument("--header_file", type=str, help='path to the header file', default=None)
   args = argparser.parse_args()
   Averager(args.config_file, args.calc_act, args.clean, args.compress, args.hold, args.header_file).submit_job()
   
