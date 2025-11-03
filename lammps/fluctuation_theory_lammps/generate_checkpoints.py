@@ -24,7 +24,7 @@ class RestartGenerator:
     if len(os.listdir(self.restart_dir)) > 0:
       print(f"Restart directory {self.restart_dir} already exists. If you have already ran all of your checkpoints are already generated you can move on to the NVE steps.")
       print(f"If you want to regenerate the checkpoints, delete the {self.restart_dir} directory and try again")
-      raise FileExistsError
+      exit(1)
     os.chdir(Path(self.lammps_file).parent)
   def generate(self):
     last_run_line = self.find_last_line_of_occurrence(self.lammps_file, "run")

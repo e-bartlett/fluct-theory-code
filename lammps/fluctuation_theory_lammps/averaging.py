@@ -36,13 +36,16 @@ class Averager:
       traj_file = f"trajs/traj_{traj_number}.xyz"
       energy_file = os.path.join("energies", f"energy_{traj_number}.txt")
       if not os.path.isfile(traj_file):
-        raise FileNotFoundError(f"Trajectory {traj_file} does not exist. Make sure that the nve step has completed.")
+        print (f"Trajectory {traj_file} does not exist. Make sure that the nve step has completed.")
+        exit(1)
       if not os.path.isfile(energy_file):
-        raise FileNotFoundError(f"Energy {energy_file} does not exist. Make sure that the nve step has completed.")
+        print (f"Energy file {energy_file} does not exist. Make sure that the nve step has completed.")
+        exit(1)
       for property in self.properties:
         property_file = f"{property}/{traj_number}.dat"
         if not os.path.isfile(traj_file) or not os.path.isfile(property_file):
-          raise FileNotFoundError(f"Property {property_file} does not exist. Make sure that the nve step has completed.")
+          print (f"Property {property_file} does not exist. Make sure that the nve step has completed.")
+          exit(1)
   def get_temperature_derivative(self):    
     energies = np.empty(self.num_restarts, np.float32)
     for i in range(1, self.num_restarts + 1):
