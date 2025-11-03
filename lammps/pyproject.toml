@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-getLammpsrestarts = "fluctuation_theory_lammps.generate_checkpoints:main"
+run_nvt = "fluctuation_theory_lammps.generate_checkpoints:main"
 run_nve = "fluctuation_theory_lammps.run_nves:main"
 average = "fluctuation_theory_lammps.averaging:main"
 get_energy = "fluctuation_theory_lammps.get_energies:main"
