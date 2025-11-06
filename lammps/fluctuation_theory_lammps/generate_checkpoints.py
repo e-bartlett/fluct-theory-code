@@ -64,9 +64,12 @@ class RestartGenerator:
   def submit_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script()
-    job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
-    print(f"The NVT log is in ./logs/{self.job_name}_nvt_{job_id}.out")
-    print(f"The restarts are being generated in ./{self.restart_dir}/")
+    if not self.hold:
+      job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
+      print(f"The NVT log is in ./logs/{self.job_name}_nvt_{job_id}.out")
+      print(f"The restarts are being generated in ./{self.restart_dir}/")
+    else:
+      print(f"The NVT job slurm script is generated at {self.slurm_file_name}")
   def find_last_line_of_occurrence(self, file, string):
     with open(file, "r") as f:
       lines = f.readlines()
