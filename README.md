@@ -104,11 +104,17 @@ Your LAMMPS input file should be named `in.nvt`. It must contain all commands ne
 
 #### Analysis codes
 
-Your analysis codes must be 
+Your analysis codes must be (continue editing here)
 
+---
 
+## Workflow
 
+Include information about --flags
 
+---
+
+Below is unedited: 
 
 ---
 
@@ -205,7 +211,7 @@ Additionally adding the `--compress` flag will compress the trajectories.
 
 ---
 
-## Project Layout
+## Project Layout -> good for the readthedocs
 
 When using `fluc-theory-code` for your own system, the layout should be as follows:
 
@@ -254,7 +260,7 @@ your_project_name/
 - **`run_missing`**: Finds all of energy files and trajectories that are missing and only runs those NVEs.
 ---
 
-#include notes in a separate section about how to set parameters
+#include notes in a separate section about how to set parameters -> good for the read the docs
 A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5 ns of simulation time. However, if your system is larger or colder you may need to run for longer to accurately sample the energy distribution. A future version of this package will calculate error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calculate the error. The `num_nve_steps` should be large enough so that you can calculate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 picosecond trajectories for each NVE.
 
 
