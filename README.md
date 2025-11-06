@@ -1,6 +1,38 @@
 # Fluctuation Theory Code (LAMMPS)
 
-## Installation Instructions
+This repository provides an implementation of Fluctuation Theory for Dynamics (FTD) for use with the LAMMPS molecular dynamics simulator.
+
+FTD is a method for calculating activation energies from single-temperaure simulations, by computing the analytical temperature derivative of canonical ensemble averages that determine rate constants or timescales. 
+
+Practically, the method works by:
+
+1. Running a canonical (_NVT_) simulation.
+
+2. Sampling microcanonical (_NVE_) trajectories from it.
+
+3. Using these NVE trajectories to compute the relevant dynamics.
+
+4. Evaluating the temperature derivative of the timescale of interest, which relates to the activation energy.
+
+This package automates the entire workflow, designed to work with LAMMPS, enabling calculation of the temperature derivative of a user-defined rate constant or timescale directly from a single-temperature simulation.
+
+(Add features section, including group-group interactions or energetic decompositions)
+
+## Documentation
+
+A quick-start guide is provided below. For more details, please read the documentation (link) and the references.
+
+## References
+
+1. O. O. Mesele and W. H. Thompson, “Removing the barrier to the calculation of activation energies,” J. Chem. Phys. **145**, 134107 (2016) [https://doi.org/10.1063/1.4964284].
+
+2. Z. A. Piskulich, O. O. Mesele, and W. H. Thompson, "Removing the barrier to the calculation of activation energies: Diffusion coefficients and reorientation times in liquid water." J. Chem. Phys. **147**, 134103 (2017) [https://doi.org/10.1063/1.4997723]
+
+3. Z. A. Piskulich, O. O. Mesele, and W. H. Thompson, "Activation Energies and Beyond," J. Phys. Chem. A **123**, 7185-7194 (2019) [https://doi.org/10.1021/acs.jpca.9b03967]
+
+---
+
+## Installation 
 
 Before you begin, ensure that **LAMMPS** is installed on your cluster.
 
@@ -20,47 +52,63 @@ git clone https://github.com/e-bartlett/fluct-theory-code.git
    cd lammps
    ```
 
-2. Create and activate a dedicated Conda environment named `fluc_theory_lammps`:
-
+2. Create and activate a dedicated Conda environment:
    ```bash
    conda create --name fluc_theory_lammps python=3.12
    conda activate fluc_theory_lammps
    ```
-3. Configure the package to your cluster:
-     Go to the fluct-theory-code/lammps/fluctuation_theory_lammps/slurm_script_headers directory and modify each slurm script header so it matches what you use for the headers when you submit jobs to your cluster.
-4. Install `pip` and the package:
+
+3. Conda install any packages needed for your analysis scripts.
+   
+4. Configure the package to your cluster:
+     Navigate to `fluct-theory-code/lammps/fluctuation_theory_lammps/slurm_script_headers` and update the SLURM script headers so they match the requirements of your cluster.
+   
+5. Install `pip` and the package:
 
    ```bash
    conda install pip
    pip install .
    ```
-
 ---
 
-## Usage
+## Input files
 
-Navigate to the `lammps/examples/bulk_water` directory, where you will find a `config.json` file and standard LAMMPS input files. To run the LAMMPS version of this package, follow these instructions:
+To use this package, prepare a configuration file (`config.json`), a LAMMPS input file (`in.nvt`), a LAMMPS data file for your system, and the analysis scripts for the properties you want to compute. Example files are available in `fluct-theory-code/lammps/examples/bulk_water/`, where the LAMMPS data file is named `data.water` and two analysis scripts for computing the mean-squared displacement are `msd.f90` and `msd.py`.
 
-1. **LAMMPS Input Files**:  
-   Your LAMMPS input file should be named `in.nvt`, and it must include **two run commands**:
-   - One for equilibration.
-   - One for the actual NVT simulation.
+#### `config.json`
 
-2. **Analysis Codes**:  
-   Provide analysis scripts for each property you want to compute (see specifications below).
+The `config.json` file defines user-controlled settings for running simulations and analyses.
 
-3. **`config.json` File**:  
-   This configuration file must contain the following fields:
-   - **`num_restarts`**: Number of NVEs to run.
-   - **`job_name`**: Unique name for the job (no spaces or slashes).
-   - **`num_steps`**: Number of steps for the NVT run.
-   - **`num_nve_steps`**: Number of steps in each NVE run.
-   - **`properties`**: List of property names to compute.
-   - **`compute_properties_commands`**: List of analysis commands (e.g., `["python script1.py", "bash script2.sh"]`).
+- **`job_name`** *(str)* — The name of the job. This identifier will appear in output files and directories generated during the run. **This field must not contain spaces or slashes.**
 
-A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5 ns of simulation time. However, if your system is larger or colder you may need to run for longer to accurately sample the energy distribution. A future version of this package will calculate error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calculate the error. 
+- **`num_steps`** *(int)* — The total number of NVT steps to perform. The simulation timestep should be defined in the LAMMPS input file.
 
-The `num_nve_steps` should be large enough so that you can calculate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 picosecond trajectories for each NVE.
+- **`num_restarts`** *(int)* — The number of restart files to generate from the NVT simulation. The restart frequency is determined as `num_steps / num_restarts`.
+
+- **`restarts_dir`** *(str)* — The path to the directory where restart files will be written.
+
+- **`num_nve_steps`** *(int)* — The total number of NVE steps to run after the NVT phase.
+
+- **`dump_frequency`** *(int)* — The frequency (in timesteps) at which atomic positions and energetic data are written during the NVE simulation.
+
+- **`properties`** *(list of str)* — A tag or list of tags identifying the physical properties for which temperature derivatives will be computed. Multiple properties can be specified as a comma-separated list, and each must correspond to a matching entry in `compute_properties_commands`. 
+
+- **`compute_properties_commands`** *(list of str)* — The command(s) used to execute user-defined analysis scripts or programs. Multiple commands can be specified as a comma-separated list, and each must correspond to a matching entry in `properties`. 
+Examples include:
+  - `"python msd.py"`
+  - `"./msd.f90"`
+
+#### `in.nvt`
+
+Your LAMMPS input file should be named `in.nvt`. It must contain all commands necessary to properly initialize your system, including any equilibration steps. 
+
+#### Analysis codes
+
+Your analysis codes must be 
+
+
+
+
 
 ---
 
@@ -204,22 +252,10 @@ your_project_name/
 ## Other Helpful Commands
 - **`rerun_analysis`**: Runs the analysis code from the NVE step but does not rerun the NVEs.
 - **`run_missing`**: Finds all of energy files and trajectories that are missing and only runs those NVEs.
-- **`--hold`**: All commands accept the hold flag which generates the slurm script but doesn't submit it
-- **`--headers [path to header file]`**: use difference headers than the ones you configured the project with. See headers section.
-- **`debug_analyis`**: runs 1 short nve and your analsyis code on the nve. Useful for making sure your analysis code in in the correct format
-
-## Headers
-
-The `${restart_list}` template variable is replaced at runtime with the list of restart indices.  
-It can be either a comma-separated list (e.g., `1,5,7`) or a range (e.g., `1-50`):
-
-If your cluster uses bash you should have have something like this in your headers file.
-```bash
-#SBATCH --array=${restart_list}
-
 ---
 
-
+#include notes in a separate section about how to set parameters
+A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5 ns of simulation time. However, if your system is larger or colder you may need to run for longer to accurately sample the energy distribution. A future version of this package will calculate error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calculate the error. The `num_nve_steps` should be large enough so that you can calculate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 picosecond trajectories for each NVE.
 
 
 
