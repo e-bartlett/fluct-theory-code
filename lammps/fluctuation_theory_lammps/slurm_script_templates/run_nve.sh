@@ -15,8 +15,8 @@ from fluctuation_theory_lammps.run_nves import NVERunner
 NVERunner("${lammps_file}", "${config_file}", $${SLURM_ARRAY_TASK_ID}, debug=${debug}).run_nve()
 EOF
 module load lammps
-export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-mpirun -np $SLURM_NTASKS lmp_mpi -in nve_lammps_inputs/in_modified_$${SLURM_ARRAY_TASK_ID}.nve
+export OMP_NUM_THREADS=$${SLURM_CPUS_PER_TASK:-1}
+mpirun -np 1 lmp_mpi -in nve_lammps_inputs/in_modified_$${SLURM_ARRAY_TASK_ID}.nve
 get_energy logs/lammps_log_$${SLURM_ARRAY_TASK_ID} energies/energy_$${SLURM_ARRAY_TASK_ID}.txt
 # compute properties from the trajs
 ${compute_properties_commands}

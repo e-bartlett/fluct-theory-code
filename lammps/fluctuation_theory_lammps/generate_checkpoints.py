@@ -41,23 +41,21 @@ class RestartGenerator:
       out_file.write("reset_timestep 0\n")
       out_file.write(f"run {self.num_steps}\n")
   def prepare_substitutions(self):
-    with open(self.slurm_script_headers, "r") as f:
-      headers = f.read()
     self.substitutions = {
-      "headers": headers,
-      "job_name": self.job_name,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file
     }
   def generate_slurm_script(self):
+    # subsitute the headers
+    with open(self.slurm_script_headers, "r") as f:
+      headers = f.read()
+    headers = Template(headers)
+    self.substitutions["headers"] = headers.substitute({"job_name": self.job_name,})
     inp_file = impresources.files(slurm_script_templates) / self.slurm_script_template
     with inp_file.open("rt") as f:
         template = f.read()
     template = Template(template)
     slurm_script = template.substitute(self.substitutions)
-    # we subsitute twice becuase the headers also have variables
-    slurm_script  = Template(slurm_script)
-    slurm_script = slurm_script.substitute(self.substitutions) 
     self.slurm_file_name = f"{self.job_name}_nvt.sh"
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)

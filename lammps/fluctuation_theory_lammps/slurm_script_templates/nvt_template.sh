@@ -12,7 +12,7 @@ python -c '
 from fluctuation_theory_lammps.generate_checkpoints import RestartGenerator
 RestartGenerator("${lammps_file}", "${config_file}").generate()
 '
-export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-mpirun -np $SLURM_NTASKS lmp_mpi -in in_modified.nvt
+export OMP_NUM_THREADS=$${SLURM_CPUS_ON_NODE}
+mpirun -np $${SLURM_JOB_NUM_NODES} lmp_mpi -in in_modified.nvt
 echo Ending Time is `date`
 exit 0
