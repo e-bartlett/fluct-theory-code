@@ -13,3 +13,5 @@ examples/bulk_water/fortran_msd
 examples/bulk_water/calc_msd
 examples/bulk_water/average_properties
 fluctuation_theory_lammps.egg-info/*
+msd_outputs/
+examples/bulk_water/nve_lammps_inputs/
