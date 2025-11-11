@@ -41,34 +41,31 @@ class RestartGenerator:
       out_file.write("reset_timestep 0\n")
       out_file.write(f"run {self.num_steps}\n")
   def prepare_substitutions(self):
-    with open(self.slurm_script_headers, "r") as f:
-      headers = f.read()
     self.substitutions = {
-      "headers": headers,
-      "job_name": self.job_name,
       "config_file": self.config_file,
       "lammps_file": self.lammps_file
     }
   def generate_slurm_script(self):
+    # subsitute the headers
+    with open(self.slurm_script_headers, "r") as f:
+      headers = f.read()
+    headers = Template(headers)
+    self.substitutions["headers"] = headers.substitute({"job_name": self.job_name,})
     inp_file = impresources.files(slurm_script_templates) / self.slurm_script_template
     with inp_file.open("rt") as f:
         template = f.read()
     template = Template(template)
     slurm_script = template.substitute(self.substitutions)
-    # we subsitute twice becuase the headers also have variables
-    slurm_script  = Template(slurm_script)
-    slurm_script = slurm_script.substitute(self.substitutions) 
     self.slurm_file_name = f"{self.job_name}_nvt.sh"
     with open(self.slurm_file_name, "w") as file:
       file.write(slurm_script)
   def submit_job(self):
     self.prepare_substitutions()
     self.generate_slurm_script()
-    
     if not self.hold:
       job_id = os.popen(f"sbatch {self.slurm_file_name} | awk '{{print $4}}'").read().strip()
-      print(f"The NVT log is in {os.path.join(os.getcwd(), 'logs')}_nvt_{job_id}.out")
-      print(f"The resarts are being generated in {os.path.join(os.getcwd(), self.restart_dir)}")
+      print(f"The NVT log is in ./logs/{self.job_name}_nvt_{job_id}.out")
+      print(f"The restarts are being generated in ./{self.restart_dir}/")
     else:
       print(f"The NVT job slurm script is generated at {self.slurm_file_name}")
   def find_last_line_of_occurrence(self, file, string):
