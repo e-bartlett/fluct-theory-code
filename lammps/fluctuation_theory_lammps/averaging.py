@@ -47,12 +47,16 @@ class Averager:
           print (f"Property {property_file} does not exist. Make sure that the nve step has completed.")
           exit(1)
   def get_temperature_derivative(self):    
-    energies = np.empty(self.num_restarts, np.float32)
+    # energies = np.empty(self.num_restarts, np.float32)
+    energies = []
     for i in range(1, self.num_restarts + 1):
       with open(f"energies/energy_{i}.txt", "r") as f:
-        energies[i - 1] = float(next(f))
-    energies = energies.reshape(-1, 1) # (num_restarts, 1)
-    delta_E = energies - np.mean(energies, axis=0) # (num_restarts, 1)
+        energies.append(json.load(f))
+    energy_keys = list(energies[0].keys())
+    energy_values = np.array([[energy[term] for term in energy_keys] for energy in energies]) # (num_restarts, num_energy_terms)
+    energy_values = energy_values.reshape(-1, len(energy_keys)) # (num_restarts, num_energy_terms)
+    delta_E = energy_values - np.mean(energy_values, axis=0) # (num_restarts, num_energy_terms)
+    delta_E = delta_E[:, :, np.newaxis] # (num_restarts, num_energy_terms, 1)
     for property in self.properties:
       prop_1 = np.genfromtxt(f"{property}/1.dat")
       number_property_steps = prop_1.shape[0]
@@ -62,23 +66,24 @@ class Averager:
         ith_property = np.genfromtxt(f"{property}/{i}.dat")
 
         property_data[i - 1, :] = np.pad(ith_property[:, 1], (0, number_property_steps - ith_property.shape[0]), constant_values=np.nan)
-      
-      energy_scaled_property = property_data * delta_E # (num_restarts, number_property_steps)
-      temperature_derivative = np.mean(energy_scaled_property, axis=0) # (number_property_steps, )
+      property_data = property_data[:, np.newaxis, :] # (num_restarts, 1, number_property_steps)
+      energy_scaled_property = delta_E * property_data # (num_restarts, num_energy_terms, number_property_steps)
+      temperature_derivative = np.mean(energy_scaled_property, axis=0) # (num_energy_terms, number_property_steps)
       index = np.array(index)
-      output_array = np.stack([index, temperature_derivative], axis=1)
-      np.savetxt(os.path.join("property_derivatives", f"{property}_derivative.dat"), output_array, delimiter=" ", fmt="%f")
-      average_property = np.stack([index, np.mean(property_data, axis=0)], axis=1)
-      np.savetxt(os.path.join("average_properties", f"{property}_average.dat"), average_property, delimiter=" ", fmt="%f")
-      if self.calc_act and "msd" in property:
-        avg_msd = average_property
-        msd_derivative = output_array
-        avg_msd_slope, _ = np.polyfit(avg_msd[:, 0], avg_msd[:, 1], 1)
-        msd_derivative_slope, _ = np.polyfit(msd_derivative[:, 0], msd_derivative[:, 1], 1)
-        os.makedirs("activation_energies", exist_ok=True)
-        property_name = property.replace("msd", "diffusion")
-        with open(f"activation_energies/total_activation_energy_{property_name}.dat", "w") as f:
-          f.write(f"{msd_derivative_slope / avg_msd_slope}\n")
+      for i, energy_key in enumerate(energy_keys):
+        output_array = np.stack([index, temperature_derivative[i, :]], axis=1)
+        np.savetxt(os.path.join("property_derivatives", f"{property}_derivative_{energy_key}.dat"), output_array, delimiter=" ", fmt="%f")
+        average_property = np.stack([index, np.mean(property_data[:, 0, :], axis=0)], axis=1)
+        np.savetxt(os.path.join("average_properties", f"{property}_average.dat"), average_property, delimiter=" ", fmt="%f")
+        if self.calc_act and "msd" in property:
+          avg_msd = average_property
+          msd_derivative = output_array
+          avg_msd_slope, _ = np.polyfit(avg_msd[:, 0], avg_msd[:, 1], 1)
+          msd_derivative_slope, _ = np.polyfit(msd_derivative[:, 0], msd_derivative[:, 1], 1)
+          os.makedirs("activation_energies", exist_ok=True)
+          property_name = property.replace("msd", "diffusion")
+          with open(f"activation_energies/total_activation_energy_{property_name}_{energy_key}.dat", "w") as f:
+            f.write(f"{msd_derivative_slope / avg_msd_slope}\n")
     if self.clean:
       self.clean_up()
     if self.compress:

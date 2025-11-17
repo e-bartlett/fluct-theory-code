@@ -6,6 +6,7 @@ from pathlib import Path
 from importlib import resources as impresources
 from fluctuation_theory_lammps import slurm_script_templates
 from fluctuation_theory_lammps import slurm_script_headers
+from itertools import combinations_with_replacement
 import re
 class NVERunner:
   def __init__(self, lammps_file, config_file, task_id = None, header_file = None, hold = False, debug = False):
@@ -24,6 +25,7 @@ class NVERunner:
     self.compute_properties_commands = self.config["compute_properties_commands"]
     self.headers_file = header_file if ((header_file is not None) and os.path.exists(header_file)) else impresources.files(slurm_script_headers) / "nve_headers.sh"
     self.hold = hold
+    self.groups = self.config.get("groups", {})
     os.makedirs("trajs", exist_ok=True)
     os.makedirs("logs", exist_ok=True)
     os.makedirs("energies", exist_ok=True)
@@ -62,8 +64,27 @@ class NVERunner:
         else:
           out_file.write(line)
     # add nve modifications
+    # add group group computations
+      if self.groups.keys():
+        for group_name, group_ids in self.groups.items():
+          out_file.write(f'group {group_name} type {" ".join([str(gid) for gid in group_ids])}\n')
+      # Potential energies
+      for group1, group2 in combinations_with_replacement(self.groups.keys(), 2):
+        # compute     ww      water   group/group     water   kspace yes
+        compute_name = f"{group1}_{group2}_pe"
+        out_file.write(f'compute {compute_name} {group1} group/group {group2} kspace yes\n')
+      # Kinetic energies
+      for group in self.groups.keys():
+        compute_name = f"{group}_ke"
+        out_file.write(f'compute {compute_name} {group} ke\n')
+      # Total energies
       out_file.write(f"fix {num_fixes+1} all nve\n")
-      out_file.write("thermo_style yaml\n")
+      thermo_style = "custom step time temp etotal ke pe evdwl ecoul elong ebond eangle edihed eimp"
+      for group in self.groups.keys():
+        thermo_style += f" c_{group}_ke"
+      for group1, group2 in combinations_with_replacement(self.groups.keys(), 2):
+        thermo_style += f" c_{group1}_{group2}_pe"
+      out_file.write(f"thermo_style {thermo_style}\n")
       out_file.write("thermo_modify lost warn\n")
       out_file.write(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}\n')
       out_file.write(f"run {self.num_nve_steps}")
