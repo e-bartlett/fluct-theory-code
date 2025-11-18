@@ -3,7 +3,7 @@ Program reorient
         implicit none
 
         integer :: i,j,k,m
-        integer :: n_wat, nsteps, n_corr, n_skips, ilag, dim 
+        integer :: n_wat, nsteps, n_corr, n_skips, ilag 
         character(len=2) :: id
         double precision :: dt
         double precision :: count
@@ -24,7 +24,6 @@ Program reorient
 
 !       Read in the input file
         nsteps = 4000 
-        dim = 3
         dt = .01 ! in ps (10 fs)
         n_wat = 343
         L(1) = 21.767 
@@ -34,12 +33,11 @@ Program reorient
         n_corr = nsteps - 1
         n_skips = 1
 
-!        allocate(coord(1:nsteps,1:natom,1:dim))
-        allocate(rOw(nsteps,n_wat,dim))
-        allocate(rH1w(nsteps,n_wat,dim))
-        allocate(rH2w(nsteps,n_wat,dim))
-        allocate(e1(nsteps,n_wat,dim))
-        allocate(e2(nsteps,n_wat,dim))
+        allocate(rOw(nsteps,n_wat,3))
+        allocate(rH1w(nsteps,n_wat,3))
+        allocate(rH2w(nsteps,n_wat,3))
+        allocate(e1(nsteps,n_wat,3))
+        allocate(e2(nsteps,n_wat,3))
         allocate(c2_wat(n_corr))
 
 !       read the trajectory file
@@ -78,20 +76,17 @@ Program reorient
 
 !----------------------calculation of c2---------------------------------!
 
-        c2_wat = 0.0d0
-        count = 0.0d0
+        c2_wat = 0.0d0; count = 0.0d0
 
         do j = 1, n_wat
           do i = 1, nsteps-n_corr, n_skips
                 count = count + 2.0d0
-
                 do k = i,i+n_corr
                     ilag = k - i
                     term1 = dot_product(e1(i,j,:),e1(k,j,:))
                     term2 = dot_product(e2(i,j,:),e2(k,j,:))
                     term = 0.5d0 * (3d0*term1**2 + 3d0*term2**2 - 2d0)
                     c2_wat(ilag+1) = c2_wat(ilag+1) + term
-
                 enddo ! enddo for k loop
           enddo ! enddo for i loop
         enddo   ! enddo for j loop
