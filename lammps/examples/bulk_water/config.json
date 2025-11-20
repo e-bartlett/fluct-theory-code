@@ -4,7 +4,8 @@
   "num_steps": 5000,
   "num_nve_steps": 40,
   "dump_frequency": 1,
+  "boxlength": 21.725311,
   "job_name": "Bulk_Water_Example",
-  "properties": ["msd"],
-  "compute_properties_commands": ["python msd.py"]
+  "properties": ["msd","c2"],
+  "compute_properties_commands": ["python msd.py","./c2"]
 }
