@@ -3,7 +3,7 @@ Program reorient
         implicit none
 
         integer :: i,j,k,m
-        integer :: n_wat, nsteps, n_corr, n_skips, ilag 
+        integer :: natoms, n_wat, nsteps, n_corr, n_skips, ilag 
         character(len=2) :: id
         double precision :: dt
         double precision :: count
@@ -13,23 +13,44 @@ Program reorient
         double precision, allocatable, dimension(:,:,:) :: e1,e2
         double precision, allocatable, dimension(:) :: c2_wat
 
+        integer :: pos
+        Character (len = 60) :: line
+
         Character (len = 60) :: input_file
         Character (len = 60) :: config_file
         Character (len = 60) :: output_file
 
-        ! use
         call getarg(1, input_file) ! first argument is the input file name
         call getarg(2, config_file) ! second argument is the config file name
         call getarg(3, output_file) ! third argument is the output file name
 
-!       Read in the input file
-        nsteps = 4000 
-        dt = .01 ! in ps (10 fs)
-        n_wat = 343
-        L(1) = 21.767 
-        L(2) = 21.767
-        L(3) = 21.767
+        open(10, file=config_file, status='old', action='read')
+        do
+                read(10, '(A)', end=100) line 
+                pos = index(line, '"num_nve_steps"')
+                if (pos > 0) then
+                        pos = index(line, ":")
+                        read(line(pos+1:), *) nsteps
+                endif
+                pos = index(line, '"dump_frequency"')
+                if (pos > 0) then
+                        pos = index(line, ":")
+                        read(line(pos+1:), *) dt
+                endif
+                pos = index(line, '"boxlength"')
+                if (pos > 0) then
+                        pos = index(line, ":")
+                        read(line(pos+1:), *) L
+                endif
+        enddo
 
+        100 close(10)
+
+        open(20, file=input_file, status='old')
+        read(20,*) natoms
+        close(20)
+
+        n_wat = natoms/3
         n_corr = nsteps - 1
         n_skips = 1
 
