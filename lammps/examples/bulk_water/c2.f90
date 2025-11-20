@@ -6,7 +6,7 @@ Program reorient
         integer :: natoms, n_wat, nsteps, n_corr, n_skips, ilag 
         character(len=2) :: id
         double precision :: dt
-        double precision :: count
+        double precision :: count, boxlength
         double precision, allocatable, dimension(:,:,:) :: rOw,rH1w,rH2w
         double precision, dimension(3) :: L
         double precision :: term1, term2, term, norm1, norm2
@@ -40,11 +40,13 @@ Program reorient
                 pos = index(line, '"boxlength"')
                 if (pos > 0) then
                         pos = index(line, ":")
-                        read(line(pos+1:), *) L
+                        read(line(pos+1:), *) boxlength
                 endif
         enddo
 
         100 close(10)
+
+        L(:) = boxlength
 
         open(20, file=input_file, status='old')
         read(20,*) natoms
