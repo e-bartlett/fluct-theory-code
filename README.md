@@ -102,12 +102,29 @@ Navigate to the `lammps/examples/bulk_water` directory, where you will find a `c
    - **`num_nve_steps`**: Number of steps in each NVE run.
    - **`properties`**: List of property names to compute.
    - **`compute_properties_commands`**: List of analysis commands (e.g., `["python script1.py", "bash script2.sh"]`).
+   - ** `groups`**: Dictionary specificing which atoms are in which molecule to compute group group interactions.  
 
 A restart file will be saved every `num_steps/num_restarts` timesteps. You will want this number to be large enough so that you completly sample the energy distribution of the relevant system. Typically we use `5,000 num_restarts` and `5e6 num_steps` which is equivalent to 5 ns of simulation time. However, if your system is larger or colder you may need to run for longer to accurately sample the energy distribution. A future version of this package will calculate error bars for the temperature deriviative calculation so you can get a sense of if you need to do more sampling. For now you can run the package multiple times to calculate the error. 
 
 The `num_nve_steps` should be large enough so that you can calculate your property of interest accurately. We typically use a `num_nve_steps = 40e3` or 40 picosecond trajectories for each NVE.
 
----
+If you use `groups`, it should be a dictionary mapping each molecule name to the list of atom indices it contains, for example:
+
+```python
+groups = {
+    "Water": [0, 1, 2],
+    "Urea": [3, 4, 5, 6, 7]
+}
+```
+
+When `groups` is provided, the activation energy is decomposed by group, yielding contributions such as:
+
+* Water–Water potential energy
+* Water–Urea potential energy
+* Urea–Urea potential energy
+* Kinetic energy components
+
+This lets you see how each molecular group contributes to the total activation energy.
 
 ### Analysis Code Specification
 
