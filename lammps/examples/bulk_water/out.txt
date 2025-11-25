@@ -1,23 +1,5 @@
 {
-  "Step": 200.0,
-  "Time": 200.0,
-  "Temp": 304.69646,
-  "TotEng": -3228.0582,
-  "KinEng": 622.14595,
-  "PotEng": -3850.2041,
-  "E_vdwl": 765.19613,
-  "E_coul": 13407.998,
-  "E_long": -18023.398,
-  "E_bond": 0.0,
-  "E_angle": 0.0,
-  "E_dihed": 0.0,
-  "E_impro": 0.0,
-  "Volume": 10254.111,
-  "Press": 819.75405,
-  "Density": 1.0006436,
-  "c_Water_ke": 622.14595,
-  "c_Urea_ke": 0.0,
-  "c_Water_Water_pe": -3837.2149,
-  "c_Water_Urea_pe": 0.0,
-  "c_Urea_Urea_pe": 0.0
+  "E_vdwl_columbic": -0.0030499999999165084,
+  "E_vdwl_lj": 765.19918,
+  "E_vdwl_total": 765.19613
 }
