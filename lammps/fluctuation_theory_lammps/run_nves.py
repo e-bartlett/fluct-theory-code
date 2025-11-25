@@ -8,7 +8,17 @@ from fluctuation_theory_lammps import slurm_script_templates
 from fluctuation_theory_lammps import slurm_script_headers
 from itertools import combinations_with_replacement
 import re
+LJ_STYLES = {
+              "lj/cut",
+              "lj/cut/coul/cut",
+              "lj/cut/coul/long",
+              "lj/cut/coul/debye",
+              "lj/long/coul/long",
+              "lj/smooth",
+              "lj/smooth/linear",
+          }
 class NVERunner:
+  
   def __init__(self, lammps_file, config_file, task_id = None, header_file = None, hold = False, debug = False):
     self.debug = False
     self.lammps_file = lammps_file
@@ -40,11 +50,43 @@ class NVERunner:
   
   def are_checkpoints_completed(self):
     return os.path.isdir(self.restart_dir) and len(os.listdir(os.path.join(self.restart_dir))) == self.num_restarts
+  
+  def get_lj_cut_from_lammps(self, fname):
+      with open(fname) as f:
+          lines = f.readlines()
+
+      for line in lines:
+          # remove comments + trim
+          line = line.split('#')[0].strip()
+          if not line:
+              continue
+
+          # match pair_style
+          m = re.match(r"pair_style\s+(.+)", line)
+          if not m:
+              continue
+
+          tokens = m.group(1).split()
+          style = tokens[0]
+
+          # common LJ styles that include a Lennard-Jones cutoff
+
+          if style in LJ_STYLES:
+              # LJ style: cutoff is the last numeric token
+              nums = [float(t) for t in tokens[1:] if re.fullmatch(r"[0-9]*\.?[0-9]+", t)]
+              if nums:
+                  return nums[-1]
+              else:
+                  return None
+
+      return None
 
   def run_nve(self):
     os.makedirs("nve_lammps_inputs", exist_ok=True)
-    with open(self.lammps_file, "r") as lammps_file, open(f"nve_lammps_inputs/in_modified_{self.task_id}.nve", "w") as out_file:
+    lj_cut = self.get_lj_cut_from_lammps(self.lammps_file)
+    with open(self.lammps_file, "r") as lammps_file, open(f"nve_lammps_inputs/in_modified_{self.task_id}.nve", "w") as out_file, open(f"nve_lammps_inputs/in_modified_{self.task_id}_lj.nve", "w") as lj_energy_file:
       out_file.write(f'log {os.path.join("logs", f"lammps_log_{self.task_id}")}\n')
+      lj_energy_file.write(f'log {os.path.join("logs", f"lj_energy_log_{self.task_id}")}\n')
       restart_path = os.path.join(self.restart_dir, f"checkpoint_{self.task_id * self.restart_interval}\n")
       lammps_lines = lammps_file.readlines()
       commands_to_skip = ["read_data", "velocity", "thermo_style"]
@@ -55,24 +97,45 @@ class NVERunner:
         elif line.startswith("fix"):
           num_fixes += 1
           out_file.write(line)
+          lj_energy_file.write(line)
         elif line.startswith("read_data"):
           out_file.write(f'read_restart {restart_path}')
+          lj_energy_file.write(f'read_restart {restart_path}')
         elif line.startswith(tuple(commands_to_skip)):
           continue
         elif len(re.findall(r"run\s+\d+", line)) > 0:
           break
         else:
           out_file.write(line)
+          line = line.split('#')[0].strip()
+          if not line:
+              continue
+
+          # match pair_style
+          m = re.match(r"pair_style\s+(.+)", line)
+          if not m:
+              continue
+
+          tokens = m.group(1).split()
+          style = tokens[0]
+          if style in LJ_STYLES:
+            lj_energy_file.write(f"pair style lj/cut {lj_cut}\n")
+          else:
+            lj_energy_file.write(line)
+
     # add nve modifications
     # add group group computations
       if self.groups.keys():
         for group_name, group_ids in self.groups.items():
           out_file.write(f'group {group_name} type {" ".join([str(gid) for gid in group_ids])}\n')
+          lj_energy_file.write(f'group {group_name} type {" ".join([str(gid) for gid in group_ids])}\n')
       # Potential energies
       for group1, group2 in combinations_with_replacement(self.groups.keys(), 2):
         # compute     ww      water   group/group     water   kspace yes
         compute_name = f"{group1}_{group2}_pe"
+        compute_name_lj = f"{group1}_{group2}_pe"
         out_file.write(f'compute {compute_name} {group1} group/group {group2} kspace yes\n')
+        lj_energy_file.write(f'compute {compute_name_lj} {group1} group/group {group2}\n')
       # Kinetic energies
       for group in self.groups.keys():
         compute_name = f"{group}_ke"
@@ -80,14 +143,19 @@ class NVERunner:
       # Total energies
       out_file.write(f"fix {num_fixes+1} all nve\n")
       thermo_style = "custom step time temp etotal ke pe evdwl ecoul elong ebond eangle edihed eimp"
+      thermo_style_lj = "custom step time temp etotal ke pe evdwl ecoul elong ebond eangle edihed eimp"
       for group in self.groups.keys():
         thermo_style += f" c_{group}_ke"
       for group1, group2 in combinations_with_replacement(self.groups.keys(), 2):
         thermo_style += f" c_{group1}_{group2}_pe"
+        thermo_style_lj += f" c_{group1}_{group2}_pe"
       out_file.write(f"thermo_style {thermo_style}\n")
+      lj_energy_file.write(f"thermo_style {thermo_style_lj}\n")
       out_file.write("thermo_modify lost warn\n")
+      lj_energy_file.write("thermo_modify lost warn\n")
       out_file.write(f'dump traj all xyz {self.dump_frequency} {os.path.join("trajs", f"traj_{self.task_id}.xyz")}\n')
       out_file.write(f"run {self.num_nve_steps}")
+      lj_energy_file.write(f"run 1")
     # L.command("dump_modify traj unwrap yes")
   def prepare_substitutions(self):  
     with open(self.headers_file, "r") as f:
