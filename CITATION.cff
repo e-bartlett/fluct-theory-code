@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Fluct-theory-code"
+authors:
+  - family-names: "Sufi"
+    given-names: "Ibrahim"
+  - family-names: "Bartlett"
+    given-names: "Elizabeth R."
+    orcid: "https://orcid.org/0009-0000-4883-4467"  
+  - family-names: "Radhakrishnan"
+    given-names: "Anjali"
+  - family-names: "Thompson"
+    given-names: "Ward H."
+version: "1.0.0"
+date-released: "2026-12-10"
+repository-code: "https://github.com/e-bartlett/fluct-theory-code"
