@@ -278,6 +278,7 @@ It can be either a comma-separated list (e.g., `1,5,7`) or a range (e.g., `1-50`
 If your cluster uses bash you should have have something like this in your headers file.
 ```bash
 #SBATCH --array=${restart_list}
+---
 
 # dg(r)/dβ from a LAMMPS run 
 
