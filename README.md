@@ -279,7 +279,78 @@ If your cluster uses bash you should have have something like this in your heade
 ```bash
 #SBATCH --array=${restart_list}
 
----
+# dg(r)/dβ from a LAMMPS run 
+
+Save a trajectory and the energy, then
+compute everything in Python. Works with any
+LAMMPS version.
+
+## Introduction
+
+From one simulation, for every saved frame, compute `g(r)` and note the energy
+`E`. Then, with `β = 1/(kB T)`:
+
+```
+dg(r)/dβ = <g(r)><E> - <g(r) E>       (minus the covariance of g(r) with E)
+```
+
+`dg/dβ` is in the energy units of `E` (kcal/mol for `units real`).
+
+Example files are in `rdf/water/*`
+
+(Piskulich & Thompson, *J. Chem. Phys.* **152**, 011102 (2020).)
+
+## Step 1 — add four lines to your LAMMPS input
+
+Put these just before your production `run`:
+
+```lammps
+group        oxy type 1
+dump         d1 oxy custom 100 traj.lammpstrj id type x y z
+dump_modify  d1 format float %.15g
+fix          ep all print 100 "$(step) $(etotal:%.15g)" file energy.txt screen no
+```
+
+- **Same interval (here 100) in both**
+- Dump only the atom types you need (here oxygen); it keeps the file small.
+- Which energy: **NVT → `etotal`**;
+  **NPT → `enthalpy`**.
+- Orthogonal boxes only.
+
+## Step 2 — run the script
+
+Needs Python with `numpy` (and `matplotlib` if you want a plot).
+
+```bash
+python scripts/rdf_dbeta_posthoc.py traj.lammpstrj energy.txt --types 1 1 --plot rdf_dbeta.png
+```
+
+Options you might change:
+
+| option | meaning | default |
+|---|---|---|
+| `--types A B` | pair of atom types (e.g. `1 2` for O–H) | `1 1` |
+| `--rmax` | largest r | half the box |
+| `--nbins` | number of bins | 200 |
+| `--nblocks` | blocks for error bars | 5 |
+| `--skip` | ignore frames before this timestep (equilibration) | 0 |
+
+## Step 3 — read the output
+
+`rdf_dbeta.txt` has four columns:
+
+```
+r   g(r)   dg/dβ   dg/dβ_err
+```
+
+Raising β means cooling, so `dg/dβ > 0` means cooling adds neighbors at that distance
+(and heating removes them). That's what you see at the first peak of water. 
+## Tips
+
+- This needs **long** runs. `g(r)` converges fast, its derivative does not; for water,
+  ~2 ns sampled every 100 fs gives a clean curve.
+- Saving frames more often than every ~100 fs adds little (neighboring frames are
+  correlated).
 
 
 
